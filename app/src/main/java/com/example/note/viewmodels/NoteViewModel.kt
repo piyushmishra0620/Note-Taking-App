@@ -9,7 +9,11 @@ import androidx.paging.*
 
 class NoteViewModel(private val noteRepository:NoteRepository):ViewModel() {
 
-    val notes:Flow<PagingData<Notes>> = noteRepository.retrieveNotesInChunks().cachedIn(viewModelScope)
+    private val _sortParam = MutableStateFlow("created_at")
+    val sortParam:StateFlow<String> =_sortParam.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val notes:Flow<PagingData<Notes>> = _sortParam.flatMapLatest{param->noteRepository.retrieveNotesInChunks(param)}.cachedIn(viewModelScope)
 
     fun insertNote(note:Notes){
         viewModelScope.launch{

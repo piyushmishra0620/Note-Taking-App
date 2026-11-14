@@ -10,7 +10,11 @@ import androidx.paging.*
 
 class TodoViewModel(private val todoRepository:TodoRepository):ViewModel() {
 
-    val todos:Flow<PagingData<Todos>> = todoRepository.retrieveTodosInChunks().cachedIn(viewModelScope)
+    private val _sortParam = MutableStateFlow("created_at")
+    val sortParam:StateFlow<String> = _sortParam.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val todos:Flow<PagingData<Todos>> = _sortParam.flatMapLatest{param->todoRepository.retrieveTodosInChunks(param)}.cachedIn(viewModelScope)
 
     fun insertTodo(todo:Todos){
         viewModelScope.launch{

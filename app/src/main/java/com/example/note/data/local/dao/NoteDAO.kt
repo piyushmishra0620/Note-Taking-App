@@ -15,6 +15,6 @@ interface NoteDAO {
     @Delete
     suspend fun deleteNote(notes:List<Notes>)
 
-    @Query("SELECT * FROM Notes")
-    fun retrieveNotesInChunks(): PagingSource<Int,Notes>
+    @Query("SELECT * FROM Notes ORDER BY :param DESC")
+    fun retrieveNotesInChunks(param:String): PagingSource<Int,Notes>
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.border.*
 import androidx.compose.ui.*
 import androidx.compose.ui.unit.*;
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.*
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
@@ -116,11 +117,55 @@ fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),
                         Row(verticalAlignment=Alignment.CenterVertically){
                             Spacer(modifier=Modifier.weight(0.1f))
                             IconButton(onClick={}){
-                                Icon(Icons.Rounded.AutoFixHigh,contentDescription="Edit Note",modifier=Modifier.size(24.dp))
+                                val colors=listOf(Color(0xFFB84DEB),
+                                    Color(0xFFE65BAF),
+                                    Color(0xFFFF795D),
+                                    Color(0xFFFF9B45),
+                                    Color(0xFFB6DC4D),
+                                    Color(0xFFB6DC4D),
+                                    Color(0xFF22CDAA),
+                                    Color(0xFF26A9E8),
+                                    Color(0xFF4384ED)
+                                )
+                                Box(modifier=Modifier.size(24.dp).graphicsLayer{compositingStrategy=CompositingStrategy.Offscreen}.drawWithCache{
+                                    val brush=Brush.linearGradient(
+                                        colors=colors,
+                                        start=Offset(0f,size.height),
+                                        end=Offset(size.width,0f)
+                                    )
+                                    onDrawWithContent{
+                                        drawContent()
+                                        drawRect(brush=brush,blendMode=BlendMode.SrcIn)
+                                    }
+                                }){
+                                    Icon(Icons.Rounded.AutoFixHigh,contentDescription="Edit Note",modifier=Modifier.fillMaxSize(),tint=Color.White)
+                                }
                             }
                             Spacer(modifier=Modifier.weight(0.1f))
                             IconButton(onClick={}){
-                                Icon(Icons.Rounded.AutoAwesome,contentDescription="Summarization",modifier=Modifier.size(24.dp))
+                                val colors=listOf(Color(0xFFB84DEB),
+                                    Color(0xFFE65BAF),
+                                    Color(0xFFFF795D),
+                                    Color(0xFFFF9B45),
+                                    Color(0xFFB6DC4D),
+                                    Color(0xFFB6DC4D),
+                                    Color(0xFF22CDAA),
+                                    Color(0xFF26A9E8),
+                                    Color(0xFF4384ED)
+                                )
+                                    Box(modifier=Modifier.size(24.dp).graphicsLayer{compositingStrategy=CompositingStrategy.Offscreen}.drawWithCache{
+                                        val brush=Brush.linearGradient(
+                                            colors=colors,
+                                            start=Offset(0f,size.height),
+                                            end=Offset(size.width,0f)
+                                        )
+                                        onDrawWithContent{
+                                            drawContent()
+                                            drawRect(brush=brush,blendMode=BlendMode.SrcIn)
+                                        }
+                                    }){
+                                        Icon(Icons.Rounded.AutoAwesome,contentDescription="Summarization",modifier=Modifier.size(24.dp))
+                                    }
                             }
                             Spacer(modifier=Modifier.weight(0.1f))
                             IconButton(onClick={}){

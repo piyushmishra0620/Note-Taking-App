@@ -9,7 +9,7 @@ interface NoteRepositoryInterface{
     suspend fun insertNote(note:Notes)
     suspend fun updateNote(note:Notes)
     suspend fun deleteNotes(note:List<Notes>)
-    fun retrieveNotesInChunks():Flow<PagingData<Notes>>
+    fun retrieveNotesInChunks(param:String):Flow<PagingData<Notes>>
 }
 
 class NoteRepository(private val noteDao: NoteDAO): NoteRepositoryInterface {
@@ -22,12 +22,12 @@ class NoteRepository(private val noteDao: NoteDAO): NoteRepositoryInterface {
     override suspend fun deleteNotes(note:List<Notes>){
         noteDao.deleteNote(note)
     }
-    override fun retrieveNotesInChunks(): Flow<PagingData<Notes>> = Pager(
+    override fun retrieveNotesInChunks(param:String): Flow<PagingData<Notes>> = Pager(
         config = PagingConfig(
             pageSize = 10,
             prefetchDistance=3,
             initialLoadSize=10
         ),
-        pagingSourceFactory = { noteDao.retrieveNotesInChunks() }
+        pagingSourceFactory = { noteDao.retrieveNotesInChunks(param) }
     ).flow
 }

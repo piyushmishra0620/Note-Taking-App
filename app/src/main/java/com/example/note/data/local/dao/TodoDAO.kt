@@ -15,6 +15,6 @@ interface TodoDAO {
     @Delete
     suspend fun deleteTodos(todo:List<Todos>)
 
-    @Query("SELECT * FROM Todos")
-    fun retrieveTodosInChunks():PagingSource<Int,Todos>
+    @Query("SELECT * FROM Todos ORDER BY :param DESC")
+    fun retrieveTodosInChunks(param:String):PagingSource<Int,Todos>
 }
