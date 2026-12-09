@@ -9,6 +9,6 @@ import androidx.compose.foundation.*
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
-fun TodoCard(todo:String,deadline:Long,status:Float,modifier:Modifier=Modifier){
+fun TodoCard(todo:String,deadline:Long,status:Float,editMode:Boolean,todoState:String,modifier:Modifier=Modifier){
 
 }

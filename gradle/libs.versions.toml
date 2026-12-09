@@ -25,6 +25,7 @@ sqlite="2.7.0"
 ksp="2.3.10"
 paging = "3.5.1"
 uiGraphicsVersion = "1.12.1"
+lottieCompose = "6.6.2"
 
 [libraries]
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
@@ -69,6 +70,7 @@ androidx-material3-adaptive-navigation3 = { group = "androidx.compose.material3.
 androidx-paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
 androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics", version.ref = "uiGraphicsVersion" }
+lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottieCompose" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

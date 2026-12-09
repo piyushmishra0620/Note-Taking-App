@@ -1,5 +1,6 @@
 package com.example.note.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.material3.*
 import androidx.compose.foundation.*
@@ -21,20 +22,42 @@ import androidx.compose.ui.tooling.preview.Preview;
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.text.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.note.viewmodels.NoteViewModel
+import com.example.note.data.local.entities.Notes
 import androidx.navigation3.*
 import androidx.navigation3.runtime.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),isSelected:Boolean) {
+    val formatedDate = remember {
+        SimpleDateFormat("dd/MM/yy, HH:mm", Locale.getDefault()).format(Date())
+    }
+    var title by remember{
+        mutableStateOf("")
+    }
+    var content by remember{
+        mutableStateOf("")
+    }
+    var isPinned by rememberSaveable{
+        mutableStateOf(false)
+    }
+    BackHandler(enabled=true){
+        if(title.trim()!="" || content.trim()!="")viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
+        navBackStack.removeLastOrNull()
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(), topBar = {
             var expanded by rememberSaveable {
@@ -45,17 +68,26 @@ fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),
                     title = {},
                     navigationIcon = {
                         IconButton(onClick={
+                            if(title.trim()!="" || content.trim()!="")viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
                             navBackStack.removeLastOrNull()
                         }){
                             Icon(Icons.AutoMirrored.Filled.ArrowBack,contentDescription="",modifier=Modifier.size(28.dp))
                         }
                     },
                     actions = {
+                        Spacer(modifier = Modifier.weight(2.5f))
+                        IconButton(onClick = {
+                            if(title.trim()!="" || content.trim()!="")viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
+                            navBackStack.removeLastOrNull()
+                        },Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp,Color.Transparent,RoundedCornerShape(8.dp))) {
+                            Text("Save",fontWeight=FontWeight.Bold,fontSize=17.sp)
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
                         IconButton(onClick = {}) {
-                            Icon(Icons.Filled.Share, contentDescription = "",modifier=Modifier.size(28.dp))
+                            Icon(Icons.Filled.Share, contentDescription = "", modifier = Modifier.size(28.dp))
                         }
                         IconButton(onClick = { expanded = !(expanded) }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "",modifier=Modifier.size(28.dp))
+                            Icon(Icons.Filled.MoreVert, contentDescription = "", modifier = Modifier.size(28.dp))
                         }
                         DropdownMenu(
                             expanded = expanded,
@@ -86,14 +118,16 @@ fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                            }, onClick = { expanded = false })
+                            }, onClick = {
+                                isPinned=true
+                                expanded = false })
                             HorizontalDivider(
                                 thickness =5.dp,
                                 color = MaterialTheme.colorScheme.onTertiary
                             )
                             DropdownMenuItem(text = {
                                 Text(
-                                    "Delete",
+                                    "Edit",
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold
@@ -185,7 +219,16 @@ fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),
         },
         floatingActionButton = {}
     ) { paddingValue ->
-        Modifier.padding(paddingValue)
+        Column(modifier=Modifier.padding(paddingValue)){
+            Box(Modifier.fillMaxWidth().padding(top=3.dp,bottom=3.dp,start=18.dp)){
+                Text("$formatedDate | Default Notebook",fontSize=12.sp,fontWeight=FontWeight.Normal,color=MaterialTheme.colorScheme.outline)
+            }
+            Spacer(Modifier.width(5.dp))
+            TextField(value=title,onValueChange={title=it},modifier=Modifier.fillMaxWidth(),textStyle=TextStyle(fontSize=25.sp,fontWeight=FontWeight.SemiBold),placeholder={Text("Title",color=MaterialTheme.colorScheme.tertiaryContainer,fontSize=25.sp,fontWeight=FontWeight.SemiBold)},colors=TextFieldDefaults.colors(unfocusedContainerColor=Color.Transparent,focusedContainerColor=Color.Transparent,focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,cursorColor=Color(
+                0xFFFFB300
+            ),selectionColors=TextSelectionColors(handleColor=MaterialTheme.colorScheme.surfaceTint,backgroundColor=MaterialTheme.colorScheme.surfaceTint)))
+            TextField(value=content,onValueChange={content=it},Modifier.fillMaxWidth().offset(y=(-16).dp),textStyle=TextStyle(fontSize=18.sp,fontWeight=FontWeight.Normal),colors=TextFieldDefaults.colors(unfocusedContainerColor=Color.Transparent,focusedContainerColor=Color.Transparent,focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,cursorColor=Color(0xFFFFB300),selectionColors= TextSelectionColors(handleColor=MaterialTheme.colorScheme.surfaceTint,backgroundColor=MaterialTheme.colorScheme.surfaceTint)))
+        }
     }
 }
 

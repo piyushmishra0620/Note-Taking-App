@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -59,8 +59,7 @@ class MainActivity : ComponentActivity() {
             val navigationState = rememberNavigationState(Notes, topLevelRoutes)
             val navigator = remember { Navigator(navigationState) }
 
-            // true only while a top-level screen (Notes / Todos) is on top,
-            // i.e. not while a Note or Search screen is open
+
             val lastOnCurrentTab =
                 navigationState.backStacks[navigationState.topLevelDestination]?.last()
             val onTopLevel = lastOnCurrentTab is Notes || lastOnCurrentTab is Todos
@@ -71,14 +70,14 @@ class MainActivity : ComponentActivity() {
                 pageCount = { topLevelRoutes.size }
             )
 
-            // tab tapped -> scroll pager (compare with currentPage so we never fight a swipe)
+
             LaunchedEffect(navigationState.topLevelDestination) {
                 val target = topLevelRoutes.indexOf(navigationState.topLevelDestination)
                 if (target != -1 && pagerState.currentPage != target) {
                     pagerState.animateScrollToPage(target)
                 }
             }
-            // swiped -> update selected tab once the swipe passes halfway
+
             LaunchedEffect(pagerState) {
                 snapshotFlow { pagerState.currentPage }
                     .distinctUntilChanged()
@@ -88,7 +87,7 @@ class MainActivity : ComponentActivity() {
                     }
             }
 
-            // back on To-dos -> Notes (each page's own stack has only 1 entry)
+
             BackHandler(enabled = onTopLevel && navigationState.topLevelDestination != Notes) {
                 navigator.navigate(Notes)
             }

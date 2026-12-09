@@ -20,9 +20,12 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = blackBlur,
     onSecondary=borderStroke,
     onTertiary=blackBlur,
+    tertiaryContainer=Color(0xFF616060),
     background=Color.Black,
     surface=Color.Black,
-    surfaceVariant=Color(0xFF1C1B1F)
+    surfaceVariant=Color(0xFF1C1B1F),
+    outline=Color(0xFF939393),
+    surfaceTint=Color(0xFF5BAFEE)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -33,7 +36,10 @@ private val LightColorScheme = lightColorScheme(
     onPrimary=whiteBlur,
     onSecondary=whiteborderStroke,
     background=Color.White,
-    onTertiary=whiteBlur
+    onTertiary=whiteBlur,
+    tertiaryContainer=Color(0xFF373740),
+    outline=Color(0xFF2A2A31),
+    surfaceTint=Color(0xFF5BAFEE)
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
     surface = Color(0xFFFFFBFE),

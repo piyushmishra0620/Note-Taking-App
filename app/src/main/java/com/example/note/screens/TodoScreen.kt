@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.compose.foundation.*
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.*
+import androidx.paging.compose.*
 import androidx.compose.ui.tooling.preview.Preview;
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.*
@@ -11,6 +12,8 @@ import androidx.compose.foundation.border.*
 import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.*
 import androidx.compose.material3.*;
@@ -28,11 +31,29 @@ import com.example.note.viewmodels.TodoViewModel
 import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.note.ui.theme.fabColor
+import com.example.note.R
+import com.example.note.data.local.entities.Todos as DbTodo
+import com.example.note.ui.composables.TodoCard
 import com.example.note.navigation.Todos
+import com.airbnb.lottie.compose.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewModel(),isSelected:Boolean){
+    val todos:LazyPagingItems<DbTodo> = todoViewModel.todos.collectAsLazyPagingItems()
+    var todoLayout by rememberSaveable{
+        mutableStateOf("Grid View")
+    }
+    val gridState = rememberLazyGridState()
+    val listState = rememberLazyListState()
+    var editMode by rememberSaveable{
+        mutableStateOf(false)
+    }
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.woman_searching_for_notes_v1))
+    val animatable = rememberLottieAnimatable()
+    var hasAnimated by rememberSaveable{
+        mutableStateOf(false)
+    }
     Scaffold(
         topBar={
             AnimatedVisibility(visible=isSelected,modifier=Modifier,enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=100,easing=LinearOutSlowInEasing)),exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=100,easing=LinearOutSlowInEasing))){
@@ -63,15 +84,15 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                             onDismissRequest={expanded=false},
                             offset=DpOffset(x=(-12).dp,y=0.dp),
                             shadowElevation=6.dp,
-                            border=BorderStroke(3.dp,MaterialTheme.colorScheme.onTertiary),
+                            border=BorderStroke(1.dp,MaterialTheme.colorScheme.onSecondary),
                             shape=RoundedCornerShape(10.dp),
-                            containerColor=MaterialTheme.colorScheme.background,
-                            modifier=Modifier.padding(end=8.dp,start=8.dp,bottom=0.dp).size(110.dp)
+                            modifier=Modifier.background(color=MaterialTheme.colorScheme.secondary).padding(end=8.dp,start=8.dp,bottom=0.dp).size(110.dp)
                         ){
                             Column(verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){
                                 DropdownMenuItem(text={Text(text,color=MaterialTheme.colorScheme.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold)},onClick={
                                     expanded=false
                                     view=if(view=="List View") "Grid View" else "List View"
+                                    todoLayout=if(todoLayout=="Grid View") "List View" else "Grid View"
                                 })
                                 HorizontalDivider(thickness=2.dp,color=MaterialTheme.colorScheme.onTertiary)
                                 DropdownMenuItem(text={Text("Edit",color=MaterialTheme.colorScheme.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold)},onClick={})
@@ -85,7 +106,39 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
         }
     ){
         innerPadding->
-        Modifier.padding(innerPadding)
+        Box(modifier=Modifier.padding(innerPadding)){
+            if(todos.itemCount==0){
+                LaunchedEffect(isSelected,composition,todos.itemCount){
+                    val loadedComposition=composition
+                    if(isSelected && !hasAnimated && loadedComposition!=null){
+                        animatable.snapTo(composition=loadedComposition,progress=0f)
+                        animatable.animate(composition,iterations=1)
+                        hasAnimated=true
+                    }
+                }
+                Column(modifier=Modifier.fillMaxSize(),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){
+                    LottieAnimation(composition=composition,progress={if(hasAnimated)1f else animatable.progress},modifier=Modifier.size(200.dp))
+                    Text(text="No To-dos Yet",fontSize=20.sp,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.Bold)
+                }
+            }else{
+                AnimatedVisibility(visible=(todoLayout=="Grid View"),modifier=Modifier,enter=fadeIn()+slideInVertically(),exit=fadeOut()+slideOutVertically()){
+                    LazyVerticalGrid(state=gridState,columns=GridCells.Fixed(2),contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier){
+                        items(count=todos.itemCount,key=todos.itemKey{it.id}){index->
+                            val todo = todos[index]
+                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize())
+                        }
+                    }
+                }
+                AnimatedVisibility(visible=(todoLayout=="List View"),modifier=Modifier,enter=fadeIn()+slideInVertically(),exit=fadeOut()+slideOutVertically()){
+                    LazyColumn(state=listState,contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier){
+                        items(count=todos.itemCount,key=todos.itemKey { it.id }){index->
+                            val todo=todos[index]
+                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize())
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
