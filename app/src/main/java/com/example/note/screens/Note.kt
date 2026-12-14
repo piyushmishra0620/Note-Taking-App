@@ -41,15 +41,15 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),isSelected:Boolean) {
+fun Note(id:Int?,title:String="",content:String="",navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),isSelected:Boolean) {
     val formatedDate = remember {
         SimpleDateFormat("dd/MM/yy, HH:mm", Locale.getDefault()).format(Date())
     }
     var title by remember{
-        mutableStateOf("")
+        mutableStateOf(title)
     }
     var content by remember{
-        mutableStateOf("")
+        mutableStateOf(content)
     }
     var isPinned by rememberSaveable{
         mutableStateOf(false)
@@ -237,5 +237,5 @@ fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),
 @Preview(showBackground = true)
 @Composable
 fun NotePreview() {
-    Note(rememberNavBackStack(),viewModel(),false);
+    Note(id=0,title="Note",content="This is Note Page",rememberNavBackStack(),viewModel(),false);
 }

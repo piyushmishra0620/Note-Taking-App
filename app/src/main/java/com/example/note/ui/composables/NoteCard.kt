@@ -10,12 +10,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.navigation3.runtime.*
 import java.util.*
 import java.text.SimpleDateFormat
+import com.example.note.navigation.*
 
 @Composable
 fun NoteCard(
+    id:Int,
     title: String,
     content: String,
     editState: String,
@@ -23,8 +27,10 @@ fun NoteCard(
     state: String,
     editMode: Boolean,
     modifier: Modifier = Modifier,
-    isSelected: Boolean = false,
-    onSelectionChanged: (Boolean) -> Unit = {}
+    isSelected: Boolean,
+    onSelectionChanged: (Boolean) -> Unit,
+    onLongClickHandler: ()-> Unit,
+    backStack:NavBackStack<NavKey>
 ){
     val formattedData = remember(time){
         SimpleDateFormat("dd/MM/yy, HH:mm", Locale.getDefault()).format(Date(time))
@@ -39,9 +45,10 @@ fun NoteCard(
                 )
             )
             .border(1.dp, MaterialTheme.colorScheme.onSecondary, RoundedCornerShape(15.dp))
-            .clickable(enabled = editMode) {
-                onSelectionChanged(!isSelected)
-            },
+            .combinedClickable(enabled=true,onClick={
+                if(editMode)onSelectionChanged(!isSelected)
+                else backStack.add(Note(id,title,content))
+            },onLongClick={onLongClickHandler()}),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary),
         shape = RoundedCornerShape(15.dp)
     ){
@@ -93,7 +100,6 @@ fun NoteCard(
                     color = MaterialTheme.colorScheme.outline
                 )
             }
-
             Box(
                 modifier = Modifier.align(Alignment.TopStart)
             ) {

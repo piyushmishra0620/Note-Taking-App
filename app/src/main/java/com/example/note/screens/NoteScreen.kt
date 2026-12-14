@@ -242,12 +242,22 @@ fun NoteScreen(
                             key = notes.itemKey { note -> note.id }) { index ->
                             val note = notes[index]
                             NoteCard(
+                                id=note!!.id,
                                 title = note!!.title ?: "",
                                 content = note.content?:"",
                                 time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
                                 editState = sortState,
                                 state = noteLayout,
                                 editMode = editMode,
+                                isSelected = viewmodel.selectedNoteIds.contains(note.id),
+                                onSelectionChanged={isSelected->
+                                    viewmodel.toggleSelection(note.id)
+                                },
+                                onLongClickHandler={
+                                  viewmodel.toggleEditMode(true)
+                                  viewmodel.toggleSelection(note.id)
+                                },
+                                backStack=backStack,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -270,12 +280,21 @@ fun NoteScreen(
                             key = notes.itemKey { note -> note.id }) { index ->
                             val note = notes[index]
                             NoteCard(
+                                id=note!!.id,
                                 title = note!!.title ?: "",
                                 content = note.content?:"",
                                 time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
                                 editState = sortState,
                                 state = noteLayout,
                                 editMode = editMode,
+                                isSelected=viewmodel.selectedNoteIds.contains(note.id),
+                                onSelectionChanged={isSelected->
+                                    viewmodel.toggleSelection(note.id)
+                                },
+                                onLongClickHandler={
+                                    viewmodel.toggleEditMode(true)
+                                    viewmodel.toggleSelection(note.id)
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }

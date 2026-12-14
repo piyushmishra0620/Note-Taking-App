@@ -14,7 +14,7 @@ data object Notes: AppScreen
 data object Todos: AppScreen
 
 @Serializable
-data object Note: AppScreen
+data class Note(val id:Int?,val title:String,val content:String): AppScreen
 
 @Serializable
 data object Search: AppScreen
