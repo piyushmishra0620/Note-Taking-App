@@ -55,7 +55,9 @@ fun Note(navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),
         mutableStateOf(false)
     }
     BackHandler(enabled=true){
-        if(title.trim()!="" || content.trim()!="")viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
+        if(title.trim()!="" || content.trim()!=""){
+            viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
+        }
         navBackStack.removeLastOrNull()
     }
     Scaffold(

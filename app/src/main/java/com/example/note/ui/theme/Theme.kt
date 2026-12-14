@@ -38,17 +38,10 @@ private val LightColorScheme = lightColorScheme(
     background=Color.White,
     onTertiary=whiteBlur,
     tertiaryContainer=Color(0xFF373740),
+    surface=Color.White,
+    surfaceVariant=Color(0xFFE3E0E0),
     outline=Color(0xFF2A2A31),
     surfaceTint=Color(0xFF5BAFEE)
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
 )
 
 @Composable
