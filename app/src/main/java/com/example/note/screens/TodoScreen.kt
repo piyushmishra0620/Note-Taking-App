@@ -125,7 +125,8 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                     LazyVerticalGrid(state=gridState,columns=GridCells.Fixed(2),contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier){
                         items(count=todos.itemCount,key=todos.itemKey{it.id}){index->
                             val todo = todos[index]
-                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize())
+                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo.id),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo.id)},onLongClickHandler={todoViewModel.toggleEditMode(true)
+                                todoViewModel.toggleSelection(todo.id)},backStack=backStack)
                         }
                     }
                 }
@@ -133,7 +134,8 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                     LazyColumn(state=listState,contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier){
                         items(count=todos.itemCount,key=todos.itemKey { it.id }){index->
                             val todo=todos[index]
-                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize())
+                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo.id),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo.id)},onLongClickHandler={ todoViewModel.toggleEditMode(true)
+                            todoViewModel.toggleSelection(todo.id)},backStack=backStack)
                         }
                     }
                 }

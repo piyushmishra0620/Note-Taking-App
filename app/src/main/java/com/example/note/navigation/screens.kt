@@ -18,5 +18,3 @@ data class Note(val id:Int?,val title:String,val content:String): AppScreen
 
 @Serializable
 data object Search: AppScreen
-
-

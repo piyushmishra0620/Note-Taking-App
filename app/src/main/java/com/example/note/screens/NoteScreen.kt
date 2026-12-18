@@ -57,9 +57,6 @@ fun NoteScreen(
     }
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
-    var editMode by rememberSaveable {
-        mutableStateOf(false)
-    }
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.woman_searching_for_notes_v1))
     val animatable = rememberLottieAnimatable()
     var hasAnimated by rememberSaveable {
@@ -150,7 +147,7 @@ fun NoteScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                     }, onClick = {
-                        editMode = true
+                        viewmodel.toggleEditMode(true)
                         expanded = false
                     })
                     HorizontalDivider(
@@ -198,7 +195,9 @@ fun NoteScreen(
             )
         }
     }) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
+        Box(modifier = Modifier.padding(paddingValues).clickable(enabled=viewmodel.editMode,indication=null,interactionSource=remember{MutableInteractionSource()}){
+            viewmodel.toggleEditMode(false)
+        } ){
             if (notes.itemCount == 0) {
                 LaunchedEffect(isSelected, composition, notes.itemCount) {
                     val loadedComposition = composition
@@ -248,7 +247,7 @@ fun NoteScreen(
                                 time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
                                 editState = sortState,
                                 state = noteLayout,
-                                editMode = editMode,
+                                editMode = viewmodel.editMode,
                                 isSelected = viewmodel.selectedNoteIds.contains(note.id),
                                 onSelectionChanged={isSelected->
                                     viewmodel.toggleSelection(note.id)
@@ -286,7 +285,7 @@ fun NoteScreen(
                                 time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
                                 editState = sortState,
                                 state = noteLayout,
-                                editMode = editMode,
+                                editMode = viewmodel.editMode,
                                 isSelected=viewmodel.selectedNoteIds.contains(note.id),
                                 onSelectionChanged={isSelected->
                                     viewmodel.toggleSelection(note.id)
@@ -295,6 +294,7 @@ fun NoteScreen(
                                     viewmodel.toggleEditMode(true)
                                     viewmodel.toggleSelection(note.id)
                                 },
+                                backStack=backStack,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
