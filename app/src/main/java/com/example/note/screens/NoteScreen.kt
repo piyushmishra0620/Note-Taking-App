@@ -27,11 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.staggeredgrid.*
+import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.*
 import androidx.paging.PagingData
 import androidx.paging.compose.*
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import com.example.note.R
 import com.example.note.navigation.*
@@ -55,14 +58,19 @@ fun NoteScreen(
     var sortState by rememberSaveable {
         mutableStateOf("Sort by time created")
     }
-    val gridState = rememberLazyGridState()
+    val gridState = rememberLazyStaggeredGridState()
     val listState = rememberLazyListState()
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.woman_searching_for_notes_v1))
     val animatable = rememberLottieAnimatable()
     var hasAnimated by rememberSaveable {
         mutableStateOf(false)
     }
-
+    var isVisible by remember{mutableStateOf(false)}
+    LaunchedEffect(noteLayout,sortState){
+        isVisible=false
+        delay(40)
+        isVisible=true
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -242,16 +250,17 @@ fun NoteScreen(
                         enter = fadeIn() + slideInVertically(),
                         exit = fadeOut() + slideOutVertically()
                     ) {
-                        LazyVerticalGrid(
+                        LazyVerticalStaggeredGrid(
                             state = gridState,
-                            columns = GridCells.Fixed(2),
+                            columns = StaggeredGridCells.Fixed(2),
                             contentPadding = PaddingValues(
                                 start = 10.dp,
                                 end = 10.dp,
                                 top = 10.dp,
                                 bottom = 90.dp
                             ),
-                            verticalArrangement = Arrangement.Top,
+                            horizontalArrangement= Arrangement.spacedBy(5.dp),
+                            verticalItemSpacing=5.dp,
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(
@@ -260,26 +269,34 @@ fun NoteScreen(
                             ) { index ->
                                 val note = notes[index]
                                 if (note != null) {
-                                    NoteCard(
-                                        id = note.id,
-                                        title = note.title ?: "",
-                                        content = note.content ?: "",
-                                        time = if (sortState == "Sort by time created") note.createdAt else note.lastUpdated,
-                                        pinned = note.isPinned,
-                                        editState = sortState,
-                                        state = noteLayout,
-                                        editMode = viewmodel.editMode,
-                                        isSelected = viewmodel.selectedNoteIds.contains(note),
-                                        onSelectionChanged = { isSelected ->
-                                            viewmodel.toggleSelection(note)
-                                        },
-                                        onLongClickHandler = {
-                                            viewmodel.toggleEditMode(true)
-                                            viewmodel.toggleSelection(note)
-                                        },
-                                        backStack = backStack,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
+                                    val staggerDelay = (index*50).coerceAtMost(400)
+                                    AnimatedVisibility(
+                                        visible=isVisible,
+                                        enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideInVertically(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay)){it/3},
+                                        exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideOutVertically(animationSpec=tween(durationMillis=300)){it/3},
+                                        modifier=Modifier.fillMaxWidth().animateItem()
+                                    ){
+                                        NoteCard(
+                                            id = note.id,
+                                            title = note.title ?: "",
+                                            content = note.content ?: "",
+                                            time = if (sortState == "Sort by time created") note.createdAt else note.lastUpdated,
+                                            pinned = note.isPinned,
+                                            editState = sortState,
+                                            state = noteLayout,
+                                            editMode = viewmodel.editMode,
+                                            isSelected = viewmodel.selectedNoteIds.contains(note),
+                                            onSelectionChanged = { isSelected ->
+                                                viewmodel.toggleSelection(note)
+                                            },
+                                            onLongClickHandler = {
+                                                viewmodel.toggleEditMode(true)
+                                                viewmodel.toggleSelection(note)
+                                            },
+                                            backStack = backStack,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -307,26 +324,38 @@ fun NoteScreen(
                             ) { index ->
                                 val note = notes[index]
                                 if (note != null) {
-                                    NoteCard(
-                                        id = note.id,
-                                        title = note.title ?: "",
-                                        content = note.content ?: "",
-                                        time = if (sortState == "Sort by time created") note.createdAt else note.lastUpdated,
-                                        pinned = note.isPinned,
-                                        editState = sortState,
-                                        state = noteLayout,
-                                        editMode = viewmodel.editMode,
-                                        isSelected = viewmodel.selectedNoteIds.contains(note),
-                                        onSelectionChanged = { isSelected ->
-                                            viewmodel.toggleSelection(note)
-                                        },
-                                        onLongClickHandler = {
-                                            viewmodel.toggleEditMode(true)
-                                            viewmodel.toggleSelection(note)
-                                        },
-                                        backStack = backStack,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
+                                    val staggerDelay = (index * 50).coerceAtMost(400)
+                                    AnimatedVisibility(
+                                        visible = isVisible,
+                                        enter = fadeIn(animationSpec = tween(durationMillis = 300, delayMillis = staggerDelay)) +
+                                                slideInVertically(animationSpec = tween(durationMillis = 300, delayMillis = staggerDelay)) { it / 3 },
+                                        exit = fadeOut(animationSpec = tween(durationMillis = 200)) +
+                                               slideOutVertically(animationSpec = tween(durationMillis = 200)) { it / 3 },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .animateItem()
+                                    ) {
+                                        NoteCard(
+                                            id = note.id,
+                                            title = note.title ?: "",
+                                            content = note.content ?: "",
+                                            time = if (sortState == "Sort by time created") note.createdAt else note.lastUpdated,
+                                            pinned = note.isPinned,
+                                            editState = sortState,
+                                            state = noteLayout,
+                                            editMode = viewmodel.editMode,
+                                            isSelected = viewmodel.selectedNoteIds.contains(note),
+                                            onSelectionChanged = { isSelected ->
+                                                viewmodel.toggleSelection(note)
+                                            },
+                                            onLongClickHandler = {
+                                                viewmodel.toggleEditMode(true)
+                                                viewmodel.toggleSelection(note)
+                                            },
+                                            backStack = backStack,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -403,7 +432,7 @@ fun NoteScreen(
                                 )
                             ) {
                                 Icon(Icons.Filled.Edit, contentDescription = "Edit")
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(2.dp))
                                 Text("Edit")
                             }
 
@@ -422,16 +451,17 @@ fun NoteScreen(
                                 )
                             ) {
                                 Icon(Icons.Filled.Delete, contentDescription = "Delete")
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(2.dp))
                                 Text("Delete")
                             }
 
                             // Pin Button
+                            val selectedNote = viewmodel.selectedNoteIds.firstOrNull()
+                            val isPinned = selectedNote?.isPinned == true
                             Button(
                                 onClick = {
-                                    val note = viewmodel.selectedNoteIds.firstOrNull()
-                                    if (note != null) {
-                                        viewmodel.updateNote(note.copy(isPinned = true))
+                                    if (selectedNote != null) {
+                                        viewmodel.updateNote(selectedNote.copy(isPinned = !selectedNote.isPinned))
                                         viewmodel.toggleEditMode(false)
                                     }
                                 },
@@ -443,9 +473,9 @@ fun NoteScreen(
                                     disabledContentColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                                 )
                             ) {
-                                Icon(Icons.Filled.PushPin, contentDescription = "Pin")
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Pin")
+                                Icon(Icons.Filled.PushPin, contentDescription = if (isPinned) "Unpin" else "Pin")
+                                Spacer(modifier = Modifier.width(2.dp))
+                                Text(if (isPinned) "Unpin" else "Pin")
                             }
                         }
                     }
