@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
-                        AnimatedVisibility(visible = onTopLevel) {
+                        AnimatedVisibility(visible = onTopLevel && !noteViewModel.editMode,enter=fadeIn()+slideInVertically(), exit=fadeOut()+slideOutVertically()) {
                             TopNavBar(
                                 Modifier,
                                 selectedKey = navigationState.topLevelDestination,
@@ -150,7 +150,7 @@ class MainActivity : ComponentActivity() {
                             when (it) {
                                 Notes -> {
                                     AnimatedVisibility(
-                                        visible = (navigationState.backStacks[navigationState.topLevelDestination]?.last() is Notes || navigationState.backStacks[navigationState.topLevelDestination]?.last() is Todos),
+                                        visible = (navigationState.backStacks[navigationState.topLevelDestination]?.last() is Notes || navigationState.backStacks[navigationState.topLevelDestination]?.last() is Todos) && !noteViewModel.editMode,
                                         enter = scaleIn(
                                             animationSpec = tween(
                                                 durationMillis = 500,
@@ -223,7 +223,7 @@ class MainActivity : ComponentActivity() {
 
                                 Todos -> {
                                     AnimatedVisibility(
-                                        visible = (navigationState.backStacks[navigationState.topLevelDestination]?.last() is Notes || navigationState.backStacks[navigationState.topLevelDestination]?.last() is Todos),
+                                        visible = (navigationState.backStacks[navigationState.topLevelDestination]?.last() is Notes || navigationState.backStacks[navigationState.topLevelDestination]?.last() is Todos) && !noteViewModel.editMode,
                                         enter = scaleIn(
                                             animationSpec = tween(
                                                 durationMillis = 500,

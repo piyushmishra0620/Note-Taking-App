@@ -48,7 +48,7 @@ fun TopNavBar(
     BottomAppBar(
         modifier = Modifier
             .height(115.dp)
-            .padding(bottom = 15.dp, start = 1.dp, end = 15.dp, top = 8.dp)
+            .padding(bottom = 15.dp, start = 15.dp, end = 15.dp, top = 2.dp)
             .navigationBarsPadding()
             .clip(RoundedCornerShape(20.dp))
             .border(

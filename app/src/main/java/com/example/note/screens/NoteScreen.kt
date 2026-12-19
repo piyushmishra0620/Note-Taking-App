@@ -62,251 +62,390 @@ fun NoteScreen(
     var hasAnimated by rememberSaveable {
         mutableStateOf(false)
     }
-    Scaffold(modifier = Modifier.fillMaxSize(), topBar = {
-        AnimatedVisibility(
-            visible = isSelected,
-            modifier = Modifier,
-            enter = fadeIn(
-                animationSpec = tween(
-                    durationMillis = 300,
-                    easing = LinearOutSlowInEasing,
-                    delayMillis = 100
-                )
-            ),
-            exit = fadeOut(
-                animationSpec = tween(
-                    durationMillis = 300,
-                    delayMillis = 100,
-                    easing = LinearOutSlowInEasing
-                )
-            )
-        ) {
-            TopAppBar(
-                title = {
-                Text(text = "Notes", fontWeight = FontWeight.Bold, fontSize = 25.sp)
-            }, actions = {
-                var expanded by rememberSaveable {
-                    mutableStateOf(false)
-                }
-                var view by rememberSaveable {
-                    mutableStateOf("List View")
-                }
-                var menuText by remember {
-                    mutableStateOf(view)
-                }
-                LaunchedEffect(expanded) {
-                    if (expanded) {
-                        menuText = view
-                    }
-                }
-                var sort by rememberSaveable {
-                    mutableStateOf("Sort by time edited")
-                }
-                var sortText by remember {
-                    mutableStateOf(sort)
-                }
-                LaunchedEffect(expanded) {
-                    if (expanded) {
-                        sortText = sort
-                    }
-                }
-                IconButton(onClick = {
-                    backStack.add(Search)
-                }) {
-                    Icon(
-                        Icons.Filled.Search,
-                        contentDescription = "Search",
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-                IconButton(onClick = {
-                    expanded = !(expanded)
-                }) {
-                    Icon(
-                        Icons.Filled.MoreVert,
-                        contentDescription = "",
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    offset = DpOffset(x = (-12).dp, y = 0.dp),
-                    modifier = Modifier
-                        .background(color = MaterialTheme.colorScheme.secondary)
-                        .padding(end = 6.dp, start = 6.dp),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSecondary),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    DropdownMenuItem(text = {
-                        Text(
-                            "Edit",
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }, onClick = {
-                        viewmodel.toggleEditMode(true)
-                        expanded = false
-                    })
-                    HorizontalDivider(
-                        thickness = 2.dp,
-                        color = MaterialTheme.colorScheme.onTertiary
-                    )
-                    DropdownMenuItem(text = {
-                        Text(
-                            menuText,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }, onClick = {
-                        expanded = false
-                        view = if (view == "List View") "Grid View" else "List View"
-                        noteLayout = if (noteLayout == "Grid View") "List View" else "Grid View"
-                    })
-                    HorizontalDivider(
-                        thickness = 2.dp,
-                        color = MaterialTheme.colorScheme.onTertiary
-                    )
-                    DropdownMenuItem(text = {
-                        Text(
-                            sortText,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }, onClick = {
-                        expanded = false
-                        if (sort == "Sort by time created"){
-                            sort="Sort by time edited"
-                            sortState="Sort by time createdAt"
-                            viewmodel.setSortParam("created_at")
-                        }else{
-                            sort="Sort by time created"
-                            sortState="Sort by time edited"
-                            viewmodel.setSortParam("last_updated")
-                        }
-                    })
-                }
-            },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-            )
-        }
-    }) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues).clickable(enabled=viewmodel.editMode,indication=null,interactionSource=remember{MutableInteractionSource()}){
-            viewmodel.toggleEditMode(false)
-        } ){
-            if (notes.itemCount == 0) {
-                LaunchedEffect(isSelected, composition, notes.itemCount) {
-                    val loadedComposition = composition
-                    if (isSelected && !hasAnimated && loadedComposition != null) {
-                        animatable.snapTo(composition = loadedComposition, progress = 0f)
-                        animatable.animate(loadedComposition, iterations = 1)
-                        hasAnimated = true
-                    }
-                }
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    LottieAnimation(composition = composition, progress = {
-                        if (hasAnimated) 1f else animatable.progress
-                    }, modifier = Modifier.size(200.dp))
-                    Text(
-                        text = "No Notes Yet",
-                        fontSize = 20.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            } else {
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
                 AnimatedVisibility(
-                    visible = (noteLayout == "Grid View"),
+                    visible = isSelected,
                     modifier = Modifier,
-                    enter = fadeIn() + slideInVertically(),
-                    exit = fadeOut() + slideOutVertically()
+                    enter = fadeIn(
+                        animationSpec = tween(
+                            durationMillis = 300,
+                            easing = LinearOutSlowInEasing,
+                            delayMillis = 100
+                        )
+                    ),
+                    exit = fadeOut(
+                        animationSpec = tween(
+                            durationMillis = 300,
+                            delayMillis = 100,
+                            easing = LinearOutSlowInEasing
+                        )
+                    )
                 ) {
-                    LazyVerticalGrid(
-                        state = gridState,
-                        columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(10.dp),
-                        verticalArrangement = Arrangement.Top,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(
-                            count = notes.itemCount,
-                            key = notes.itemKey { note -> note.id }) { index ->
-                            val note = notes[index]
-                            if(note!=null){
-                                NoteCard(
-                                    id=note.id,
-                                    title = note.title ?: "",
-                                    content = note.content?:"",
-                                    time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
-                                    pinned=note.isPinned,
-                                    editState = sortState,
-                                    state = noteLayout,
-                                    editMode = viewmodel.editMode,
-                                    isSelected = viewmodel.selectedNoteIds.contains(note),
-                                    onSelectionChanged={isSelected->
-                                        viewmodel.toggleSelection(note)
-                                    },
-                                    onLongClickHandler={
-                                        viewmodel.toggleEditMode(true)
-                                        viewmodel.toggleSelection(note)
-                                    },
-                                    backStack=backStack,
-                                    modifier = Modifier.fillMaxWidth()
+                    TopAppBar(
+                        title = {
+                            Text(text = "Notes", fontWeight = FontWeight.Bold, fontSize = 25.sp)
+                        },
+                        actions = {
+                            var expanded by rememberSaveable { mutableStateOf(false) }
+                            var view by rememberSaveable { mutableStateOf("List View") }
+                            var menuText by remember { mutableStateOf(view) }
+                            LaunchedEffect(expanded) {
+                                if (expanded) {
+                                    menuText = view
+                                }
+                            }
+                            var sort by rememberSaveable { mutableStateOf("Sort by time edited") }
+                            var sortText by remember { mutableStateOf(sort) }
+                            LaunchedEffect(expanded) {
+                                if (expanded) {
+                                    sortText = sort
+                                }
+                            }
+                            IconButton(onClick = {
+                                backStack.add(Search)
+                            }) {
+                                Icon(
+                                    Icons.Filled.Search,
+                                    contentDescription = "Search",
+                                    modifier = Modifier.size(32.dp)
                                 )
+                            }
+                            IconButton(onClick = {
+                                expanded = !(expanded)
+                            }) {
+                                Icon(
+                                    Icons.Filled.MoreVert,
+                                    contentDescription = "",
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false },
+                                offset = DpOffset(x = (-12).dp, y = 0.dp),
+                                modifier = Modifier
+                                    .background(color = MaterialTheme.colorScheme.secondary)
+                                    .padding(end = 6.dp, start = 6.dp),
+                                shadowElevation = 6.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSecondary),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                DropdownMenuItem(text = {
+                                    Text(
+                                        "Edit",
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }, onClick = {
+                                    viewmodel.toggleEditMode(true)
+                                    expanded = false
+                                })
+                                HorizontalDivider(
+                                    thickness = 2.dp,
+                                    color = MaterialTheme.colorScheme.onTertiary
+                                )
+                                DropdownMenuItem(text = {
+                                    Text(
+                                        menuText,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }, onClick = {
+                                    expanded = false
+                                    view = if (view == "List View") "Grid View" else "List View"
+                                    noteLayout = if (noteLayout == "Grid View") "List View" else "Grid View"
+                                })
+                                HorizontalDivider(
+                                    thickness = 2.dp,
+                                    color = MaterialTheme.colorScheme.onTertiary
+                                )
+                                DropdownMenuItem(text = {
+                                    Text(
+                                        sortText,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }, onClick = {
+                                    expanded = false
+                                    if (sort == "Sort by time created") {
+                                        sort = "Sort by time edited"
+                                        sortState = "Sort by time createdAt"
+                                        viewmodel.setSortParam("created_at")
+                                    } else {
+                                        sort = "Sort by time created"
+                                        sortState = "Sort by time edited"
+                                        viewmodel.setSortParam("last_updated")
+                                    }
+                                })
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                            actionIconContentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+                    )
+                }
+            }
+        ) { paddingValues ->
+            Box(
+                modifier = Modifier
+                    .padding(paddingValues)
+                    .clickable(
+                        enabled = viewmodel.editMode,
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) {
+                        viewmodel.toggleEditMode(false)
+                    }
+            ) {
+                if (notes.itemCount == 0) {
+                    LaunchedEffect(isSelected, composition, notes.itemCount) {
+                        val loadedComposition = composition
+                        if (isSelected && !hasAnimated && loadedComposition != null) {
+                            animatable.snapTo(composition = loadedComposition, progress = 0f)
+                            animatable.animate(loadedComposition, iterations = 1)
+                            hasAnimated = true
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        LottieAnimation(
+                            composition = composition,
+                            progress = {
+                                if (hasAnimated) 1f else animatable.progress
+                            },
+                            modifier = Modifier.size(200.dp)
+                        )
+                        Text(
+                            text = "No Notes Yet",
+                            fontSize = 20.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                } else {
+                    AnimatedVisibility(
+                        visible = (noteLayout == "Grid View"),
+                        modifier = Modifier,
+                        enter = fadeIn() + slideInVertically(),
+                        exit = fadeOut() + slideOutVertically()
+                    ) {
+                        LazyVerticalGrid(
+                            state = gridState,
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(
+                                start = 10.dp,
+                                end = 10.dp,
+                                top = 10.dp,
+                                bottom = 90.dp
+                            ),
+                            verticalArrangement = Arrangement.Top,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(
+                                count = notes.itemCount,
+                                key = notes.itemKey { note -> note.id }
+                            ) { index ->
+                                val note = notes[index]
+                                if (note != null) {
+                                    NoteCard(
+                                        id = note.id,
+                                        title = note.title ?: "",
+                                        content = note.content ?: "",
+                                        time = if (sortState == "Sort by time created") note.createdAt else note.lastUpdated,
+                                        pinned = note.isPinned,
+                                        editState = sortState,
+                                        state = noteLayout,
+                                        editMode = viewmodel.editMode,
+                                        isSelected = viewmodel.selectedNoteIds.contains(note),
+                                        onSelectionChanged = { isSelected ->
+                                            viewmodel.toggleSelection(note)
+                                        },
+                                        onLongClickHandler = {
+                                            viewmodel.toggleEditMode(true)
+                                            viewmodel.toggleSelection(note)
+                                        },
+                                        backStack = backStack,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    AnimatedVisibility(
+                        visible = (noteLayout == "List View"),
+                        modifier = Modifier,
+                        enter = fadeIn() + slideInVertically(),
+                        exit = fadeOut() + slideOutVertically()
+                    ) {
+                        LazyColumn(
+                            state = listState,
+                            contentPadding = PaddingValues(
+                                start = 10.dp,
+                                end = 10.dp,
+                                top = 10.dp,
+                                bottom = 90.dp
+                            ),
+                            verticalArrangement = Arrangement.Top,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(
+                                count = notes.itemCount,
+                                key = notes.itemKey { note -> note.id }
+                            ) { index ->
+                                val note = notes[index]
+                                if (note != null) {
+                                    NoteCard(
+                                        id = note.id,
+                                        title = note.title ?: "",
+                                        content = note.content ?: "",
+                                        time = if (sortState == "Sort by time created") note.createdAt else note.lastUpdated,
+                                        pinned = note.isPinned,
+                                        editState = sortState,
+                                        state = noteLayout,
+                                        editMode = viewmodel.editMode,
+                                        isSelected = viewmodel.selectedNoteIds.contains(note),
+                                        onSelectionChanged = { isSelected ->
+                                            viewmodel.toggleSelection(note)
+                                        },
+                                        onLongClickHandler = {
+                                            viewmodel.toggleEditMode(true)
+                                            viewmodel.toggleSelection(note)
+                                        },
+                                        backStack = backStack,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
                             }
                         }
                     }
                 }
-                AnimatedVisibility(
-                    visible = (noteLayout == "List View"),
-                    modifier = Modifier,
-                    enter = fadeIn() + slideInVertically(),
-                    exit = fadeOut() + slideOutVertically()
+            }
+        }
+
+        // Overlay Bottom Sheet that appears over FAB and bottom bar, clickable but blocking touches to FAB/bottom bar
+        AnimatedVisibility(
+            visible = viewmodel.editMode,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(10f),
+            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+            exit = slideOutVertically(animationSpec=tween(200,delayMillis=20,easing=LinearOutSlowInEasing),targetOffsetY = { it }) + fadeOut(animationSpec=tween(200,delayMillis=20,easing=LinearOutSlowInEasing))
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        1.dp,
+                        MaterialTheme.colorScheme.onSecondary,
+                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                    )
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) {}, // Consumes touches so underlying FAB and navigation bar are not clickable
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                tonalElevation = 12.dp,
+                shadowElevation = 12.dp,
+                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
                 ) {
-                    LazyColumn(
-                        state = listState,
-                        contentPadding = PaddingValues(10.dp),
-                        verticalArrangement = Arrangement.Top,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(
-                            count = notes.itemCount,
-                            key = notes.itemKey { note -> note.id }) { index ->
-                            val note = notes[index]
-                            if(note!=null){
-                                NoteCard(
-                                    id=note.id,
-                                    title = note.title ?: "",
-                                    content = note.content?:"",
-                                    time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
-                                    pinned=note.isPinned,
-                                    editState = sortState,
-                                    state = noteLayout,
-                                    editMode = viewmodel.editMode,
-                                    isSelected=viewmodel.selectedNoteIds.contains(note),
-                                    onSelectionChanged={isSelected->
-                                        viewmodel.toggleSelection(note)
-                                    },
-                                    onLongClickHandler={
-                                        viewmodel.toggleEditMode(true)
-                                        viewmodel.toggleSelection(note)
-                                    },
-                                    backStack=backStack,
-                                    modifier = Modifier.fillMaxWidth()
+                    CompositionLocalProvider(LocalRippleConfiguration provides null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceAround,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val selectedCount = viewmodel.selectedNoteIds.size
+                            val isSingleSelected = selectedCount == 1
+                            val hasSelection = selectedCount > 0
+
+                            // Edit Button
+                            Button(
+                                onClick = {
+                                    val note = viewmodel.selectedNoteIds.firstOrNull()
+                                    if (note != null) {
+                                        backStack.add(
+                                            Note(
+                                                id = note.id,
+                                                initialTitle = note.title ?: "",
+                                                initialContent = note.content ?: "",
+                                                createdAt = note.createdAt,
+                                                pinned = note.isPinned
+                                            )
+                                        )
+                                        viewmodel.toggleEditMode(false)
+                                    }
+                                },
+                                enabled = isSingleSelected,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                    disabledContentColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                                 )
+                            ) {
+                                Icon(Icons.Filled.Edit, contentDescription = "Edit")
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Edit")
+                            }
+
+                            // Delete Button
+                            Button(
+                                onClick = {
+                                    viewmodel.deleteNotes(viewmodel.selectedNoteIds.toList())
+                                    viewmodel.toggleEditMode(false)
+                                },
+                                enabled = hasSelection,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                    disabledContentColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                )
+                            ) {
+                                Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Delete")
+                            }
+
+                            // Pin Button
+                            Button(
+                                onClick = {
+                                    val note = viewmodel.selectedNoteIds.firstOrNull()
+                                    if (note != null) {
+                                        viewmodel.updateNote(note.copy(isPinned = true))
+                                        viewmodel.toggleEditMode(false)
+                                    }
+                                },
+                                enabled = isSingleSelected,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                    disabledContentColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                )
+                            ) {
+                                Icon(Icons.Filled.PushPin, contentDescription = "Pin")
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Pin")
                             }
                         }
                     }
