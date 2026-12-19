@@ -28,7 +28,6 @@ import androidx.compose.ui.draw.*
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.staggeredgrid.*
-import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.*
