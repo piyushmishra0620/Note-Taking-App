@@ -44,6 +44,9 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
     var todoLayout by rememberSaveable{
         mutableStateOf("Grid View")
     }
+    var sortState by rememberSaveable{
+        mutableStateOf("Sort by time created")
+    }
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
     var editMode by rememberSaveable{
@@ -55,6 +58,7 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
         mutableStateOf(false)
     }
     Scaffold(
+        modifier=Modifier.fillMaxSize(),
         topBar={
             AnimatedVisibility(visible=isSelected,modifier=Modifier,enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=100,easing=LinearOutSlowInEasing)),exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=100,easing=LinearOutSlowInEasing))){
                 TopAppBar(
@@ -74,6 +78,17 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                                 text=view
                             }
                         }
+                        var sort by rememberSaveable{
+                            mutableStateOf("Sort by deadline")
+                        }
+                        var sortText by remember{
+                            mutableStateOf(sort)
+                        }
+                        LaunchedEffect(expanded){
+                            if(expanded){
+                                sortText=sort
+                            }
+                        }
                         IconButton(onClick={
                             expanded=!(expanded)
                         }){
@@ -86,7 +101,7 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                             shadowElevation=6.dp,
                             border=BorderStroke(1.dp,MaterialTheme.colorScheme.onSecondary),
                             shape=RoundedCornerShape(10.dp),
-                            modifier=Modifier.background(color=MaterialTheme.colorScheme.secondary).padding(end=8.dp,start=8.dp,bottom=0.dp).size(110.dp)
+                            modifier=Modifier.background(color=MaterialTheme.colorScheme.secondary).padding(end=8.dp,start=8.dp,bottom=0.dp)
                         ){
                             Column(verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){
                                 DropdownMenuItem(text={Text(text,color=MaterialTheme.colorScheme.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold)},onClick={
@@ -96,6 +111,19 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                                 })
                                 HorizontalDivider(thickness=2.dp,color=MaterialTheme.colorScheme.onTertiary)
                                 DropdownMenuItem(text={Text("Edit",color=MaterialTheme.colorScheme.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold)},onClick={})
+                                HorizontalDivider(thickness=2.dp,color=MaterialTheme.colorScheme.onTertiary)
+                                DropdownMenuItem(text={Text(sortText,color=MaterialTheme.colorScheme.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold)},onClick={
+                                    expanded=false
+                                    if(sort=="Sort by time created"){
+                                        sort="Sort by deadline"
+                                        sortState="Sort by time created"
+                                        todoViewModel.setSortParam("created")
+                                    }else{
+                                        sort="Sort by time created"
+                                        sortState="Sort by deadline"
+                                        todoViewModel.setSortParam("deadline")
+                                    }
+                                })
                             }
                         }
                     },
@@ -125,8 +153,8 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                     LazyVerticalGrid(state=gridState,columns=GridCells.Fixed(2),contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier){
                         items(count=todos.itemCount,key=todos.itemKey{it.id}){index->
                             val todo = todos[index]
-                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo.id),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo.id)},onLongClickHandler={todoViewModel.toggleEditMode(true)
-                                todoViewModel.toggleSelection(todo.id)},backStack=backStack)
+                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},onLongClickHandler={todoViewModel.toggleEditMode(true)
+                                todoViewModel.toggleSelection(todo)},backStack=backStack)
                         }
                     }
                 }
@@ -134,8 +162,8 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                     LazyColumn(state=listState,contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier){
                         items(count=todos.itemCount,key=todos.itemKey { it.id }){index->
                             val todo=todos[index]
-                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo.id),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo.id)},onLongClickHandler={ todoViewModel.toggleEditMode(true)
-                            todoViewModel.toggleSelection(todo.id)},backStack=backStack)
+                            TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},onLongClickHandler={ todoViewModel.toggleEditMode(true)
+                            todoViewModel.toggleSelection(todo)},backStack=backStack)
                         }
                     }
                 }

@@ -201,7 +201,7 @@ class MainActivity : ComponentActivity() {
                                             onClick = {
                                                 if (navigationState.topLevelDestination == Notes) {
                                                     navigationState.backStacks[navigationState.topLevelDestination]?.add(
-                                                        Note
+                                                        Note(id=null,initialTitle="",initialContent="",pinned=false)
                                                     )
                                                 } else if (navigationState.topLevelDestination == Todos) {
 
@@ -303,7 +303,7 @@ class MainActivity : ComponentActivity() {
                                                 onClick = {
                                                     if (navigationState.topLevelDestination == Notes) {
                                                         navigationState.backStacks[navigationState.topLevelDestination]?.add(
-                                                            Note
+                                                            Note(id=null,initialTitle="",initialContent="",pinned=false)
                                                         )
                                                     } else if (navigationState.topLevelDestination == Todos) {
 
@@ -432,8 +432,8 @@ class MainActivity : ComponentActivity() {
                                                 ) { it } +
                                                 fadeOut(tween(200, 100, LinearOutSlowInEasing))
                                     }
-                                ) {
-                                    Note(pageBackStack, noteViewModel, pageBackStack.last() == Note)
+                                ) {noteRoute->
+                                    Note(id=noteRoute.id,initialTitle=noteRoute.initialTitle,initialContent=noteRoute.initialContent,createdAt=noteRoute.createdAt,pinned=noteRoute.pinned,pageBackStack, noteViewModel, true)
                                 }
                                 entry<Search>(
                                     metadata = NavDisplay.transitionSpec {

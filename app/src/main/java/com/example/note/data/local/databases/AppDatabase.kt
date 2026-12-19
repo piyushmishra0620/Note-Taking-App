@@ -8,7 +8,7 @@ import com.example.note.data.local.entities.Todos
 
 @Database(
     entities=[Notes::class,Todos::class],
-    version=1
+    version=2
 )
 abstract class AppDatabase:RoomDatabase() {
     abstract fun noteDao():NoteDAO;
@@ -22,7 +22,7 @@ abstract class AppDatabase:RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "app_database"
-                ).build()
+                ).fallbackToDestructiveMigration().build()
                 INSTANCE=instance
                 instance
             }

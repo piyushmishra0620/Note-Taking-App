@@ -53,7 +53,7 @@ fun NoteScreen(
         mutableStateOf("Grid View")
     }
     var sortState by rememberSaveable {
-        mutableStateOf("Sort by time edited")
+        mutableStateOf("Sort by time created")
     }
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
@@ -100,7 +100,7 @@ fun NoteScreen(
                     }
                 }
                 var sort by rememberSaveable {
-                    mutableStateOf("Sort by time created")
+                    mutableStateOf("Sort by time edited")
                 }
                 var sortText by remember {
                     mutableStateOf(sort)
@@ -179,10 +179,15 @@ fun NoteScreen(
                         )
                     }, onClick = {
                         expanded = false
-                        sort =
-                            if (sort == "Sort by time created") "Sort by time edited" else "Sort by time created"
-                        sortState =
-                            if (sortState == "Sort by time edited") "Sort by time created" else "Sort by time edited"
+                        if (sort == "Sort by time created"){
+                            sort="Sort by time edited"
+                            sortState="Sort by time createdAt"
+                            viewmodel.setSortParam("created_at")
+                        }else{
+                            sort="Sort by time created"
+                            sortState="Sort by time edited"
+                            viewmodel.setSortParam("last_updated")
+                        }
                     })
                 }
             },
@@ -240,25 +245,28 @@ fun NoteScreen(
                             count = notes.itemCount,
                             key = notes.itemKey { note -> note.id }) { index ->
                             val note = notes[index]
-                            NoteCard(
-                                id=note!!.id,
-                                title = note!!.title ?: "",
-                                content = note.content?:"",
-                                time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
-                                editState = sortState,
-                                state = noteLayout,
-                                editMode = viewmodel.editMode,
-                                isSelected = viewmodel.selectedNoteIds.contains(note.id),
-                                onSelectionChanged={isSelected->
-                                    viewmodel.toggleSelection(note.id)
-                                },
-                                onLongClickHandler={
-                                  viewmodel.toggleEditMode(true)
-                                  viewmodel.toggleSelection(note.id)
-                                },
-                                backStack=backStack,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            if(note!=null){
+                                NoteCard(
+                                    id=note.id,
+                                    title = note.title ?: "",
+                                    content = note.content?:"",
+                                    time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
+                                    pinned=note.isPinned,
+                                    editState = sortState,
+                                    state = noteLayout,
+                                    editMode = viewmodel.editMode,
+                                    isSelected = viewmodel.selectedNoteIds.contains(note),
+                                    onSelectionChanged={isSelected->
+                                        viewmodel.toggleSelection(note)
+                                    },
+                                    onLongClickHandler={
+                                        viewmodel.toggleEditMode(true)
+                                        viewmodel.toggleSelection(note)
+                                    },
+                                    backStack=backStack,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
@@ -278,25 +286,28 @@ fun NoteScreen(
                             count = notes.itemCount,
                             key = notes.itemKey { note -> note.id }) { index ->
                             val note = notes[index]
-                            NoteCard(
-                                id=note!!.id,
-                                title = note!!.title ?: "",
-                                content = note.content?:"",
-                                time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
-                                editState = sortState,
-                                state = noteLayout,
-                                editMode = viewmodel.editMode,
-                                isSelected=viewmodel.selectedNoteIds.contains(note.id),
-                                onSelectionChanged={isSelected->
-                                    viewmodel.toggleSelection(note.id)
-                                },
-                                onLongClickHandler={
-                                    viewmodel.toggleEditMode(true)
-                                    viewmodel.toggleSelection(note.id)
-                                },
-                                backStack=backStack,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            if(note!=null){
+                                NoteCard(
+                                    id=note.id,
+                                    title = note.title ?: "",
+                                    content = note.content?:"",
+                                    time=if(sortState=="Sort by time created")note.createdAt else note.lastUpdated,
+                                    pinned=note.isPinned,
+                                    editState = sortState,
+                                    state = noteLayout,
+                                    editMode = viewmodel.editMode,
+                                    isSelected=viewmodel.selectedNoteIds.contains(note),
+                                    onSelectionChanged={isSelected->
+                                        viewmodel.toggleSelection(note)
+                                    },
+                                    onLongClickHandler={
+                                        viewmodel.toggleEditMode(true)
+                                        viewmodel.toggleSelection(note)
+                                    },
+                                    backStack=backStack,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }

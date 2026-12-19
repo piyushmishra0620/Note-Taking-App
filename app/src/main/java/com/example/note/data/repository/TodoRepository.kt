@@ -9,7 +9,8 @@ interface TodoRepositoryInterface{
     suspend fun insertTodo(todo:Todos)
     suspend fun updateTodo(todo:Todos)
     suspend fun deleteTodos(todos:List<Todos>)
-    fun retrieveTodosInChunks(param:String):Flow<PagingData<Todos>>
+    fun retrieveTodosInChunksOrderByCreatedAt():Flow<PagingData<Todos>>
+    fun retrieveTodosInChunksOrderBydeadLine():Flow<PagingData<Todos>>
 }
 
 class TodoRepository(private val todoDao:TodoDAO): TodoRepositoryInterface {
@@ -22,12 +23,21 @@ class TodoRepository(private val todoDao:TodoDAO): TodoRepositoryInterface {
     override suspend fun deleteTodos(todos:List<Todos>){
         todoDao.deleteTodos(todos)
     }
-    override fun retrieveTodosInChunks(param:String): Flow<PagingData<Todos>> = Pager(
+    override fun retrieveTodosInChunksOrderByCreatedAt(): Flow<PagingData<Todos>> = Pager(
         config = PagingConfig(
             pageSize = 10,
             prefetchDistance=3,
             initialLoadSize=10
         ),
-        pagingSourceFactory = { todoDao.retrieveTodosInChunks(param) }
+        pagingSourceFactory = { todoDao.retrieveTodosInChunksOrderByCreatedAt() }
+    ).flow
+
+    override fun retrieveTodosInChunksOrderBydeadLine(): Flow<PagingData<Todos>> = Pager(
+        config = PagingConfig(
+            pageSize=10,
+            prefetchDistance=3,
+            initialLoadSize=10
+        ),
+        pagingSourceFactory={todoDao.retrieveTodosInChunksOrderBydeadLine()}
     ).flow
 }

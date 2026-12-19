@@ -24,6 +24,7 @@ fun NoteCard(
     content: String,
     editState: String,
     time: Long,
+    pinned:Boolean,
     state: String,
     editMode: Boolean,
     modifier: Modifier = Modifier,
@@ -47,7 +48,7 @@ fun NoteCard(
             .border(1.dp, MaterialTheme.colorScheme.onSecondary, RoundedCornerShape(15.dp))
             .combinedClickable(enabled=true,onClick={
                 if(editMode)onSelectionChanged(!isSelected)
-                else backStack.add(Note(id,title,content))
+                else backStack.add(Note(id,title,content,time,pinned))
             },onLongClick={onLongClickHandler()}),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary),
         shape = RoundedCornerShape(15.dp)

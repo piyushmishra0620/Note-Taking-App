@@ -41,22 +41,23 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Note(id:Int?,title:String="",content:String="",navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),isSelected:Boolean) {
+fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?=null,pinned:Boolean,navBackStack:NavBackStack<NavKey>,viewModel:NoteViewModel= viewModel(),isSelected:Boolean) {
     val formatedDate = remember {
         SimpleDateFormat("dd/MM/yy, HH:mm", Locale.getDefault()).format(Date())
     }
     var title by remember{
-        mutableStateOf(title)
+        mutableStateOf(initialTitle)
     }
     var content by remember{
-        mutableStateOf(content)
+        mutableStateOf(initialContent)
     }
-    var isPinned by rememberSaveable{
-        mutableStateOf(false)
+    var pinState by rememberSaveable{
+        mutableStateOf(pinned)
     }
     BackHandler(enabled=true){
-        if(title.trim()!="" || content.trim()!=""){
-            viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
+        if(title.trim()!=initialTitle || content.trim()!=initialContent || pinned!=pinState){
+            if(id==null)viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=pinState))
+            else viewModel.updateNote(Notes(id=id,title=title,content=content,createdAt=createdAt!!,lastUpdated=System.currentTimeMillis(),isPinned=pinState))
         }
         navBackStack.removeLastOrNull()
     }
@@ -65,21 +66,37 @@ fun Note(id:Int?,title:String="",content:String="",navBackStack:NavBackStack<Nav
             var expanded by rememberSaveable {
                 mutableStateOf(false)
             }
+
             AnimatedVisibility(visible=isSelected,enter=fadeIn(animationSpec=tween(durationMillis=300,easing=LinearOutSlowInEasing,delayMillis=100)),exit=fadeOut(animationSpec=tween(durationMillis=300,easing=LinearOutSlowInEasing,delayMillis=100))){
                 TopAppBar(
                     title = {},
                     navigationIcon = {
                         IconButton(onClick={
-                            if(title.trim()!="" || content.trim()!="")viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
+                            if(title.trim()!=initialTitle || content.trim()!=initialContent || pinned!=pinState){
+                                if(id==null)viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=pinState))
+                                else viewModel.updateNote(Notes(id=id,title=title,content=content,createdAt=createdAt!!,lastUpdated=System.currentTimeMillis(),isPinned=pinState))
+                            }
                             navBackStack.removeLastOrNull()
                         }){
                             Icon(Icons.AutoMirrored.Filled.ArrowBack,contentDescription="",modifier=Modifier.size(28.dp))
                         }
                     },
                     actions = {
+                        var pin by rememberSaveable{
+                            if(pinned) mutableStateOf("Unpin") else mutableStateOf("Pin")
+                        }
+                        var pinText by remember{
+                            mutableStateOf(pin)
+                        }
+                        LaunchedEffect(expanded){
+                            if(expanded)pinText=pin
+                        }
                         Spacer(modifier = Modifier.weight(2.5f))
                         IconButton(onClick = {
-                            if(title.trim()!="" || content.trim()!="")viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=isPinned))
+                            if(title.trim()!=initialTitle || content.trim()!=initialContent || pinned!=pinState){
+                                if(id==null)viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=pinState))
+                                else viewModel.updateNote(Notes(id=id,title=title,content=content,createdAt=createdAt!!,lastUpdated=System.currentTimeMillis(),isPinned=pinState))
+                            }
                             navBackStack.removeLastOrNull()
                         },Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp,Color.Transparent,RoundedCornerShape(8.dp))) {
                             Text("Save",fontWeight=FontWeight.Bold,fontSize=17.sp)
@@ -115,14 +132,21 @@ fun Note(id:Int?,title:String="",content:String="",navBackStack:NavBackStack<Nav
                             )
                             DropdownMenuItem(text = {
                                 Text(
-                                    "Pin",
+                                    pinText,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }, onClick = {
-                                isPinned=true
-                                expanded = false })
+                                expanded = false
+                                if(pin=="Pin"){
+                                    pin="Unpin"
+                                    pinState=true
+                                }else{
+                                    pin="Pin"
+                                    pinState=false
+                                }
+                            })
                             HorizontalDivider(
                                 thickness =5.dp,
                                 color = MaterialTheme.colorScheme.onTertiary
@@ -237,5 +261,5 @@ fun Note(id:Int?,title:String="",content:String="",navBackStack:NavBackStack<Nav
 @Preview(showBackground = true)
 @Composable
 fun NotePreview() {
-    Note(id=0,title="Note",content="This is Note Page",rememberNavBackStack(),viewModel(),false);
+    Note(id=0,initialTitle="Note",initialContent="This is Note Page",createdAt=System.currentTimeMillis(),pinned=true,rememberNavBackStack(),viewModel(),true);
 }

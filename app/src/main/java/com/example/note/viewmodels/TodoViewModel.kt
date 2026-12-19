@@ -14,23 +14,33 @@ class TodoViewModel(private val todoRepository:TodoRepository):ViewModel() {
     var editMode by mutableStateOf(false)
         private set
 
-    val selectedTodoIds = mutableStateListOf<Int>()
+    val selectedTodoIds = mutableStateListOf<Todos>()
 
     fun toggleEditMode(enabled:Boolean){
         editMode=enabled
         if(!enabled)selectedTodoIds.clear()
     }
 
-    fun toggleSelection(id:Int){
-        if(selectedTodoIds.contains(id))selectedTodoIds.remove(id)
-        else selectedTodoIds.add(id)
+    fun toggleSelection(Todo:Todos){
+        if(selectedTodoIds.contains(Todo))selectedTodoIds.remove(Todo)
+        else selectedTodoIds.add(Todo)
     }
 
     private val _sortParam = MutableStateFlow("created_at")
     val sortParam:StateFlow<String> = _sortParam.asStateFlow()
 
+    fun setSortParam(param:String){
+        _sortParam.value=param
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val todos:Flow<PagingData<Todos>> = _sortParam.flatMapLatest{param->todoRepository.retrieveTodosInChunks(param)}.cachedIn(viewModelScope)
+    val todos:Flow<PagingData<Todos>> = _sortParam.flatMapLatest{param->
+        if(param=="created"){
+            todoRepository.retrieveTodosInChunksOrderByCreatedAt()
+        }else{
+            todoRepository.retrieveTodosInChunksOrderBydeadLine()
+        }
+    }.cachedIn(viewModelScope)
 
     fun insertTodo(todo:Todos){
         viewModelScope.launch{

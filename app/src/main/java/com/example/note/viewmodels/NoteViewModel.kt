@@ -13,23 +13,30 @@ class NoteViewModel(private val noteRepository:NoteRepository):ViewModel() {
     var editMode by mutableStateOf(false)
         private set
 
-    val selectedNoteIds = mutableStateListOf<Int>()
+    val selectedNoteIds = mutableStateListOf<Notes>()
 
-    fun toggleEditMode(enabled:Boolean){
-        editMode=enabled
-        if(!enabled)selectedNoteIds.clear()
+    fun toggleEditMode(enabled: Boolean) {
+        editMode = enabled
+        if (!enabled) selectedNoteIds.clear()
     }
 
-    fun toggleSelection(id:Int){
-        if(selectedNoteIds.contains(id))selectedNoteIds.remove(id)
-        else selectedNoteIds.add(id)
+    fun toggleSelection(Note:Notes) {
+        if (selectedNoteIds.contains(Note)) selectedNoteIds.remove(Note)
+        else selectedNoteIds.add(Note)
     }
 
     private val _sortParam = MutableStateFlow("created_at")
-    val sortParam:StateFlow<String> =_sortParam.asStateFlow()
+    val sortParam: StateFlow<String> = _sortParam.asStateFlow()
+
+    fun setSortParam(param:String) {
+        _sortParam.value = param
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val notes:Flow<PagingData<Notes>> = _sortParam.flatMapLatest{param->noteRepository.retrieveNotesInChunks(param)}.cachedIn(viewModelScope)
+    val notes: Flow<PagingData<Notes>> = _sortParam.flatMapLatest { param ->
+        if (param == "created_at") noteRepository.retrieveNotesInChunksOrderByCreatedAt()
+        else noteRepository.retrieveNotesInChunksOrderByLastUpdated()
+    }.cachedIn(viewModelScope)
 
     fun insertNote(note:Notes){
         viewModelScope.launch{
