@@ -10,12 +10,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.material.icons.*
+import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation3.runtime.*
 import java.util.*
 import java.text.SimpleDateFormat
 import com.example.note.navigation.*
+import com.example.note.ui.theme.*
 
 @Composable
 fun NoteCard(
@@ -50,19 +53,37 @@ fun NoteCard(
                 if(editMode)onSelectionChanged(!isSelected)
                 else backStack.add(Note(id,title,content,time,pinned))
             },onLongClick={onLongClickHandler()}),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary),
         shape = RoundedCornerShape(15.dp)
     ){
         Box(
+            modifier = Modifier.padding(start=12.dp,top=12.dp)
+        ) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = editMode,
+                enter = fadeIn(animationSpec=tween(200,20,LinearEasing)) + scaleIn(animationSpec=tween(200,20,LinearEasing),initialScale = 0.6f),
+                exit = fadeOut(animationSpec=tween(200,20,LinearEasing)) + scaleOut(animationSpec=tween(200,20,LinearEasing),targetScale = 0.6f)
+            ){
+                Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = { onSelectionChanged(it) },
+                    modifier = Modifier.size(28.dp),
+                    colors=CheckboxDefaults.colors(checkmarkColor = MaterialTheme.colorScheme.onSurface, checkedColor =fabColor)
+
+                )
+            }
+        }
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(start=12.dp,end=12.dp,bottom=12.dp)
         ){
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = if (editMode) 36.dp else 0.dp)
+
             ){
+                if(pinned)Icon(modifier=Modifier.align(Alignment.End),imageVector=Icons.Filled.PushPin,contentDescription="Pin",tint=MaterialTheme.colorScheme.tertiaryContainer)
                 if(title.isNotBlank()){
                     Text(
                         text = title,
@@ -100,21 +121,6 @@ fun NoteCard(
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.outline
                 )
-            }
-            Box(
-                modifier = Modifier.align(Alignment.TopStart)
-            ) {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = editMode,
-                    enter = fadeIn() + scaleIn(initialScale = 0.6f),
-                    exit = fadeOut() + scaleOut(targetScale = 0.6f)
-                ){
-                    Checkbox(
-                        checked = isSelected,
-                        onCheckedChange = { onSelectionChanged(it) },
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
             }
         }
     }

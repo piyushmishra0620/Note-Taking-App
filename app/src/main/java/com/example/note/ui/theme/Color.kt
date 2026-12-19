@@ -14,4 +14,3 @@ val blackBlur = Color(0xAD212020)
 val borderStroke=Color(0x2DE3DADA)
 val whiteborderStroke=Color(0x59B4AEAE)
 val fabColor=Color(0xFFFFC107)
-
