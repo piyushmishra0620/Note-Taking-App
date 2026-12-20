@@ -8,7 +8,7 @@ import com.example.note.data.local.entities.Todos
 
 @Database(
     entities=[Notes::class,Todos::class],
-    version=2
+    version=4
 )
 abstract class AppDatabase:RoomDatabase() {
     abstract fun noteDao():NoteDAO;

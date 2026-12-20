@@ -2,6 +2,7 @@ package com.example.note.ui.composables
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.*
@@ -46,8 +47,9 @@ fun TodoBottomSheet(
     ModalBottomSheet(
         sheetState = bottomSheetState,
         onDismissRequest = { todoViewModel.toggleBottomSheet(false) },
-        modifier = modifier.fillMaxWidth().padding(15.dp),
-        containerColor = MaterialTheme.colorScheme.onPrimary
+        modifier = modifier.fillMaxWidth().padding(top=15.dp,start=15.dp,end=15.dp,bottom=25.dp),
+        containerColor = MaterialTheme.colorScheme.background,
+        scrimColor = Color.Black.copy(alpha = 0.6f)
     ) {
         Column(
             modifier = Modifier
@@ -71,15 +73,15 @@ fun TodoBottomSheet(
                 Text(
                     text = "Todo: ",
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 TextField(
                     value = todo,
                     onValueChange = { todo = it },
                     colors = TextFieldDefaults.colors(
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                        focusedContainerColor = MaterialTheme.colorScheme.background,
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                         cursorColor = Color(0xFFFFB300),
@@ -88,14 +90,14 @@ fun TodoBottomSheet(
                             backgroundColor = MaterialTheme.colorScheme.surfaceTint
                         )
                     ),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(15.dp))
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Deadline: ",
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -113,7 +115,7 @@ fun TodoBottomSheet(
                 Text(
                     text = "Status: ",
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Slider(
@@ -129,10 +131,10 @@ fun TodoBottomSheet(
                 Text(
                     text = "${(status * 100).toInt()} %",
                     fontWeight = FontWeight.Bold,
+                    color=MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(start = 8.dp)
                 )
             }
-            Spacer(modifier = Modifier.height(24.dp))
             Button(
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(20.dp),
                 onClick = {
@@ -200,7 +202,7 @@ fun DatePickerField(deadline: Long?, onDeadlineSelected: (Long?) -> Unit) {
                     Icon(Icons.Default.DateRange, contentDescription = "Select Date")
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(15.dp))
         )
         Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
     }
@@ -216,16 +218,27 @@ fun DatePickerField(deadline: Long?, onDeadlineSelected: (Long?) -> Unit) {
                     },
                     enabled = datePickerState.selectedDateMillis != null
                 ) {
-                    Text(text = "OK")
+                    Text(text = "OK",color=MaterialTheme.colorScheme.onSurface,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text(text = "Cancel")
+                    Text(text = "Cancel",color=MaterialTheme.colorScheme.onSurface,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                 }
-            }
+            },colors=DatePickerDefaults.colors()
         ) {
-            DatePicker(state = datePickerState)
+            DatePicker(
+                state = datePickerState,
+                colors = DatePickerDefaults.colors(
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    headlineContentColor = MaterialTheme.colorScheme.onSurface,
+                    selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedDayContentColor = MaterialTheme.colorScheme.onSurface,
+                    dayContentColor = MaterialTheme.colorScheme.onSurface,
+                    todayContentColor = MaterialTheme.colorScheme.onSurface,
+                    todayDateBorderColor = MaterialTheme.colorScheme.primary
+                )
+            )
         }
     }
 }

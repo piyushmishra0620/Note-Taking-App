@@ -43,10 +43,15 @@ import com.example.note.ui.composables.TodoBottomSheet
 import com.example.note.navigation.Todos
 import com.airbnb.lottie.compose.*
 import kotlinx.coroutines.*
+import androidx.activity.compose.BackHandler
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewModel(),isSelected:Boolean){
+    BackHandler(enabled = todoViewModel.editMode) {
+        todoViewModel.toggleEditMode(false)
+    }
+
     val todos:LazyPagingItems<DbTodo> = todoViewModel.todos.collectAsLazyPagingItems()
     var todoLayout by rememberSaveable{
         mutableStateOf("Grid View")
@@ -73,7 +78,13 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
         topBar={
             AnimatedVisibility(visible=isSelected,modifier=Modifier,enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=100,easing=LinearOutSlowInEasing)),exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=100,easing=LinearOutSlowInEasing))){
                 TopAppBar(
-                    title={Text("To-dos",fontWeight=FontWeight.Bold,fontSize=26.sp)},
+                    title={
+                        Text(
+                            text = "To-dos",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 26.sp
+                        )
+                    },
                     actions={
                         var expanded by rememberSaveable{
                             mutableStateOf(false)
@@ -148,7 +159,18 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
         }
     ){
         innerPadding->
-        Box(modifier=Modifier.padding(innerPadding)){
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                    enabled = todoViewModel.editMode
+                ) {
+                    todoViewModel.toggleEditMode(false)
+                }
+        ){
             if(todos.itemCount==0){
                 LaunchedEffect(isSelected,composition,todos.itemCount){
                     val loadedComposition=composition
@@ -163,25 +185,25 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                     Text(text="No To-dos Yet",fontSize=20.sp,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.Bold)
                 }
             }else{
-                AnimatedVisibility(visible=(todoLayout=="Grid View"),modifier=Modifier,enter=fadeIn()+slideInVertically(),exit=fadeOut()+slideOutVertically()){
-                    LazyVerticalStaggeredGrid(state=gridState,columns= StaggeredGridCells.Fixed(2),contentPadding=PaddingValues(10.dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalItemSpacing=5.dp,modifier=Modifier){
+                AnimatedVisibility(visible=(todoLayout=="Grid View"),modifier=Modifier.fillMaxSize(),enter=fadeIn()+slideInVertically(),exit=fadeOut()+slideOutVertically()){
+                    LazyVerticalStaggeredGrid(state=gridState,columns= StaggeredGridCells.Fixed(2),contentPadding=PaddingValues(10.dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalItemSpacing=5.dp,modifier=Modifier.fillMaxSize()){
                         items(count=todos.itemCount,key=todos.itemKey{it.id!!}){index->
                             val todo = todos[index]
                             val staggerDelay = (index*50).coerceAtMost(400)
                             AnimatedVisibility(visible=isVisible,enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideInVertically(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay)){it/3},exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideOutVertically(animationSpec=tween(durationMillis=300)){it/3},modifier=Modifier.fillMaxWidth().animateItem()){
-                                TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},onLongClickHandler={todoViewModel.toggleEditMode(true)
+                                TodoCard(id=todo!!.id,todo=todo!!.todo,deadline=todo.deadline,createdAt=todo.createdAt,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},toggleBottomSheet={todoViewModel.toggleBottomSheet(it)},updateTodo={todoViewModel.updateTodo(it)},onLongClickHandler={todoViewModel.toggleEditMode(true)
                                     todoViewModel.toggleSelection(todo)},backStack=backStack)
                             }
                         }
                     }
                 }
-                AnimatedVisibility(visible=(todoLayout=="List View"),modifier=Modifier,enter=fadeIn()+slideInVertically(),exit=fadeOut()+slideOutVertically()){
-                    LazyColumn(state=listState,contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier){
+                AnimatedVisibility(visible=(todoLayout=="List View"),modifier=Modifier.fillMaxSize(),enter=fadeIn()+slideInVertically(),exit=fadeOut()+slideOutVertically()){
+                    LazyColumn(state=listState,contentPadding=PaddingValues(10.dp),verticalArrangement=Arrangement.Top,modifier=Modifier.fillMaxSize()){
                         items(count=todos.itemCount,key=todos.itemKey { it.id!! }){index->
                             val todo=todos[index]
                             val staggerDelay = (index*50).coerceAtMost(400)
                             AnimatedVisibility(visible=isVisible,enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideInVertically(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay)){it/3},exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideOutVertically(animationSpec=tween(durationMillis=300)){it/3},modifier=Modifier.fillMaxWidth().animateItem()){
-                                TodoCard(todo=todo!!.todo,deadline=todo.deadline,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},onLongClickHandler={todoViewModel.toggleEditMode(true)
+                                TodoCard(id=todo!!.id,todo=todo!!.todo,deadline=todo.deadline,createdAt=todo.createdAt,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},toggleBottomSheet={todoViewModel.toggleBottomSheet(it)},updateTodo={todoViewModel.updateTodo(it)},onLongClickHandler={todoViewModel.toggleEditMode(true)
                                     todoViewModel.toggleSelection(todo)},backStack=backStack)
                             }
                         }
