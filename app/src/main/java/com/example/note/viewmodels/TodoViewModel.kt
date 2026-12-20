@@ -19,8 +19,24 @@ class TodoViewModel(private val todoRepository:TodoRepository):ViewModel() {
     var bottomSheet by mutableStateOf(false)
         private set
 
+    var currentTodoToEdit by mutableStateOf<Todos?>(null)
+        private set
+
+    fun openBottomSheetForNew() {
+        currentTodoToEdit = null
+        bottomSheet = true
+    }
+
+    fun openBottomSheetForEdit(todo: Todos) {
+        currentTodoToEdit = todo
+        bottomSheet = true
+    }
+
     fun toggleBottomSheet(value:Boolean){
         bottomSheet=value
+        if (!value) {
+            currentTodoToEdit = null
+        }
     }
 
     fun toggleEditMode(enabled:Boolean){

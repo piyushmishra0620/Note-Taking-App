@@ -191,7 +191,7 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                             val todo = todos[index]
                             val staggerDelay = (index*50).coerceAtMost(400)
                             AnimatedVisibility(visible=isVisible,enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideInVertically(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay)){it/3},exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideOutVertically(animationSpec=tween(durationMillis=300)){it/3},modifier=Modifier.fillMaxWidth().animateItem()){
-                                TodoCard(id=todo!!.id,todo=todo!!.todo,deadline=todo.deadline,createdAt=todo.createdAt,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},toggleBottomSheet={todoViewModel.toggleBottomSheet(it)},updateTodo={todoViewModel.updateTodo(it)},onLongClickHandler={todoViewModel.toggleEditMode(true)
+                                TodoCard(id=todo!!.id,todo=todo!!.todo,deadline=todo.deadline,createdAt=todo.createdAt,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},toggleBottomSheet={todoViewModel.openBottomSheetForEdit(todo)},updateTodo={todoViewModel.updateTodo(it)},onLongClickHandler={todoViewModel.toggleEditMode(true)
                                     todoViewModel.toggleSelection(todo)},backStack=backStack)
                             }
                         }
@@ -203,7 +203,7 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                             val todo=todos[index]
                             val staggerDelay = (index*50).coerceAtMost(400)
                             AnimatedVisibility(visible=isVisible,enter=fadeIn(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideInVertically(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay)){it/3},exit=fadeOut(animationSpec=tween(durationMillis=300,delayMillis=staggerDelay))+slideOutVertically(animationSpec=tween(durationMillis=300)){it/3},modifier=Modifier.fillMaxWidth().animateItem()){
-                                TodoCard(id=todo!!.id,todo=todo!!.todo,deadline=todo.deadline,createdAt=todo.createdAt,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},toggleBottomSheet={todoViewModel.toggleBottomSheet(it)},updateTodo={todoViewModel.updateTodo(it)},onLongClickHandler={todoViewModel.toggleEditMode(true)
+                                TodoCard(id=todo!!.id,todo=todo!!.todo,deadline=todo.deadline,createdAt=todo.createdAt,status=todo.status,editMode=todoViewModel.editMode,todoState=todoLayout,modifier=Modifier.fillMaxSize(),isSelected=todoViewModel.selectedTodoIds.contains(todo),onSelectionChanged={isSelected->todoViewModel.toggleSelection(todo)},toggleBottomSheet={todoViewModel.openBottomSheetForEdit(todo)},updateTodo={todoViewModel.updateTodo(it)},onLongClickHandler={todoViewModel.toggleEditMode(true)
                                     todoViewModel.toggleSelection(todo)},backStack=backStack)
                             }
                         }
@@ -211,7 +211,15 @@ fun TodoScreen(backStack:NavBackStack<NavKey>,todoViewModel:TodoViewModel=viewMo
                 }
             }
             if(todoViewModel.bottomSheet){
-                TodoBottomSheet(modifier=Modifier,todoViewModel=todoViewModel,bottomSheetState,initialTodo="",initialDeadline=System.currentTimeMillis(),initialStatus=0f)
+                TodoBottomSheet(
+                    modifier = Modifier,
+                    todoViewModel = todoViewModel,
+                    bottomSheetState = bottomSheetState,
+                    initialTodo = todoViewModel.currentTodoToEdit?.todo ?: "",
+                    initialDeadline = todoViewModel.currentTodoToEdit?.deadline ?: System.currentTimeMillis(),
+                    initialStatus = todoViewModel.currentTodoToEdit?.status ?: 0f,
+                    id = todoViewModel.currentTodoToEdit?.id
+                )
             }
         }
     }

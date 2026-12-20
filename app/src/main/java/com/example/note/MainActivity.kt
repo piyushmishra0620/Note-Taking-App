@@ -204,7 +204,7 @@ class MainActivity : ComponentActivity() {
                                                         Note(id=null,initialTitle="",initialContent="",pinned=false)
                                                     )
                                                 } else if (navigationState.topLevelDestination == Todos) {
-                                                    todoViewModel.toggleBottomSheet(true)
+                                                    todoViewModel.openBottomSheetForNew()
                                                 }
                                             },
                                             shape = fabShape,
@@ -306,7 +306,7 @@ class MainActivity : ComponentActivity() {
                                                             Note(id=null,initialTitle="",initialContent="",pinned=false)
                                                         )
                                                     } else if (navigationState.topLevelDestination == Todos) {
-                                                        todoViewModel.toggleBottomSheet(true)
+                                                        todoViewModel.openBottomSheetForNew()
                                                     }
                                                 },
                                                 shape = fabShape,
