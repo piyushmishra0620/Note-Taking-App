@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
-                        AnimatedVisibility(visible = onTopLevel && !noteViewModel.editMode,enter=fadeIn()+slideInVertically(), exit=fadeOut()+slideOutVertically()) {
+                        AnimatedVisibility(visible = onTopLevel && !noteViewModel.editMode && !todoViewModel.editMode,enter=fadeIn()+slideInVertically(), exit=fadeOut()+slideOutVertically()) {
                             TopNavBar(
                                 Modifier,
                                 selectedKey = navigationState.topLevelDestination,
@@ -252,7 +252,7 @@ class MainActivity : ComponentActivity() {
                                         )
                                     ) {
                                         AnimatedVisibility(
-                                            visible = (navigationState.backStacks[navigationState.topLevelDestination]?.last() is Notes || navigationState.backStacks[navigationState.topLevelDestination]?.last() is Todos),
+                                            visible = (navigationState.backStacks[navigationState.topLevelDestination]?.last() is Notes || navigationState.backStacks[navigationState.topLevelDestination]?.last() is Todos) && !todoViewModel.editMode,
                                             enter = scaleIn(
                                                 animationSpec = tween(
                                                     durationMillis = 500,
