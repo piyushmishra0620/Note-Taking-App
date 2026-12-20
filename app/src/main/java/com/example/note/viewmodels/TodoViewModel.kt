@@ -16,6 +16,13 @@ class TodoViewModel(private val todoRepository:TodoRepository):ViewModel() {
 
     val selectedTodoIds = mutableStateListOf<Todos>()
 
+    var bottomSheet by mutableStateOf(false)
+        private set
+
+    fun toggleBottomSheet(value:Boolean){
+        bottomSheet=value
+    }
+
     fun toggleEditMode(enabled:Boolean){
         editMode=enabled
         if(!enabled)selectedTodoIds.clear()

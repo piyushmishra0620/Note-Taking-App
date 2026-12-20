@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "66e36b26acf503233dbbe4dab86b8e1c",
+    "identityHash": "42fd13fa06322fcd961b3dc827e70a71",
     "entities": [
       {
         "tableName": "Notes",
@@ -52,13 +52,12 @@
       },
       {
         "tableName": "Todos",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `todo` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `deadline` INTEGER NOT NULL, `status` REAL NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `todo` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `deadline` INTEGER NOT NULL, `status` REAL NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
             "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "todo",
@@ -95,7 +94,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '66e36b26acf503233dbbe4dab86b8e1c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '42fd13fa06322fcd961b3dc827e70a71')"
     ]
   }
 }
