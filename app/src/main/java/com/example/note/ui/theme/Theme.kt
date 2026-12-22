@@ -25,7 +25,8 @@ private val DarkColorScheme = darkColorScheme(
     surface=Color.Black,
     surfaceVariant=Color(0xFF1C1B1F),
     outline=Color(0xFF939393),
-    surfaceTint=Color(0xFF5BAFEE)
+    surfaceTint=Color(0xFF5BAFEE),
+    surfaceContainer=Color(0xFF1E1E1E)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -41,7 +42,8 @@ private val LightColorScheme = lightColorScheme(
     surface=Color.White,
     surfaceVariant=Color(0xFFE3E0E0),
     outline=Color(0xFF2A2A31),
-    surfaceTint=Color(0xFF5BAFEE)
+    surfaceTint=Color(0xFF5BAFEE),
+    surfaceContainer=Color(0xFFF0F0f0)
 )
 
 @Composable
