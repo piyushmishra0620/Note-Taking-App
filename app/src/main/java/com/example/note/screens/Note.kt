@@ -22,12 +22,16 @@ import androidx.compose.ui.tooling.preview.Preview;
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.*
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.animation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.*
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -65,6 +69,29 @@ fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?
         mutableStateOf(android.graphics.Color.WHITE)
     }
     val selectedColor = Color(selectedColorValue)
+    var fontSize by rememberSaveable{
+        mutableFloatStateOf(18f)
+    }
+    val selectedFontSize = fontSize
+    var fontFamily by rememberSaveable{
+        mutableStateOf("Default")
+    }
+    val selectedFontFamily = fontFamily
+    var lineSpacing by rememberSaveable{
+        mutableFloatStateOf(22f)
+    }
+    val selectedLineSpacing = lineSpacing
+    var paragraphSpacing by rememberSaveable{
+        mutableFloatStateOf(10f)
+    }
+    val selectedParagraphSpacing = paragraphSpacing
+    var textAlign by remember{
+        mutableStateOf(TextAlign.Left)
+    }
+    val selectedTextAlign = textAlign
+    var selectedFormatButton by rememberSaveable{
+        mutableStateOf<String?>(null)
+    }
     BackHandler(enabled=true){
         if(title.trim()!=initialTitle || content.trim()!=initialContent || pinned!=pinState){
             if(id==null)viewModel.insertNote(Notes(title=title,content=content,createdAt=System.currentTimeMillis(),lastUpdated=System.currentTimeMillis(),isPinned=pinState))
@@ -268,7 +295,7 @@ fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?
                 TextField(value=title,onValueChange={title=it},modifier=Modifier.fillMaxWidth(),textStyle=TextStyle(fontSize=25.sp,fontWeight=FontWeight.SemiBold),placeholder={Text("Title",color=MaterialTheme.colorScheme.tertiaryContainer,fontSize=25.sp,fontWeight=FontWeight.SemiBold)},colors=TextFieldDefaults.colors(unfocusedContainerColor=Color.Transparent,focusedContainerColor=Color.Transparent,focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,cursorColor=Color(
                     0xFFFFB300
                 ),selectionColors=TextSelectionColors(handleColor=MaterialTheme.colorScheme.surfaceTint,backgroundColor=MaterialTheme.colorScheme.surfaceTint)))
-                TextField(value=content,onValueChange={content=it},Modifier.fillMaxWidth().offset(y=(-16).dp),textStyle=TextStyle(fontSize=18.sp,fontWeight=FontWeight.Normal),colors=TextFieldDefaults.colors(unfocusedContainerColor=Color.Transparent,focusedContainerColor=Color.Transparent,focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,cursorColor=Color(0xFFFFB300),selectionColors= TextSelectionColors(handleColor=MaterialTheme.colorScheme.surfaceTint,backgroundColor=MaterialTheme.colorScheme.surfaceTint)))
+                TextField(value=content,onValueChange={content=it},Modifier.fillMaxWidth().offset(y=(-16).dp),textStyle=TextStyle(color=selectedColor,fontSize=selectedFontSize.sp,fontWeight=if(selectedFormatButton=="B")FontWeight.Bold else FontWeight.Normal,fontStyle=if(selectedFormatButton=="I")FontStyle.Italic else FontStyle.Normal,textDecoration=when(selectedFormatButton){"U̲"->TextDecoration.Underline;"S̶"->TextDecoration.LineThrough;else->TextDecoration.None},baselineShift=when(selectedFormatButton){"X²"->BaselineShift.Superscript;"Xₐ"->BaselineShift.Subscript;else->BaselineShift.None},fontFamily=when(selectedFontFamily){"Serif"->FontFamily.Serif;"Monospace"->FontFamily.Monospace;"SansSerif"->FontFamily.SansSerif;"Cursive"->FontFamily.Cursive;else->FontFamily.Default},lineHeight=selectedLineSpacing.sp,textAlign=selectedTextAlign),colors=TextFieldDefaults.colors(unfocusedContainerColor=Color.Transparent,focusedContainerColor=Color.Transparent,focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,cursorColor=Color(0xFFFFB300),selectionColors= TextSelectionColors(handleColor=MaterialTheme.colorScheme.surfaceTint,backgroundColor=MaterialTheme.colorScheme.surfaceTint)))
             }
         }
 
@@ -288,23 +315,35 @@ fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?
                 when (selectedNavTab) {
                     "Body" -> {
                         fontSizeText = "18"
+                        fontSize = 18f
                         lineSpacingText = "22"
+                        lineSpacing = 22f
                         paragraphSpacingText = "10"
+                        paragraphSpacing = 10f
                     }
                     "Note" -> {
                         fontSizeText = "14"
+                        fontSize = 14f
                         lineSpacingText = "18"
+                        lineSpacing = 18f
                         paragraphSpacingText = "8"
+                        paragraphSpacing = 8f
                     }
                     "Heading" -> {
                         fontSizeText = "20"
+                        fontSize = 20f
                         lineSpacingText = "24"
+                        lineSpacing = 24f
                         paragraphSpacingText = "12"
+                        paragraphSpacing = 12f
                     }
                     "Subtitle" -> {
                         fontSizeText = "23"
+                        fontSize = 23f
                         lineSpacingText = "28"
+                        lineSpacing = 28f
                         paragraphSpacingText = "14"
+                        paragraphSpacing = 14f
                     }
                 }
             }
@@ -373,32 +412,45 @@ fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-
-
-
-
-
-
-                        Button(onClick = {},modifier=Modifier.padding(2.dp).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp)),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent)) { Text("B", fontWeight = FontWeight.Bold,color=MaterialTheme.colorScheme.onSurface) }
-                        Button(onClick = {},modifier=Modifier.padding(2.dp).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp)),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent)) { Text("I", fontStyle = FontStyle.Italic,color=MaterialTheme.colorScheme.onSurface) }
-                        Button(onClick = {},modifier=Modifier.padding(2.dp).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp)),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent)) { Text("U̲",color=MaterialTheme.colorScheme.onSurface) }
-                        Button(onClick = {},modifier=Modifier.padding(2.dp).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp)),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent)) { Text("S̶",color=MaterialTheme.colorScheme.onSurface) }
-                        Button(onClick = {},modifier=Modifier.padding(2.dp).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp)),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent)) { Text("X²",color=MaterialTheme.colorScheme.onSurface) }
-                        Button(onClick = {},modifier=Modifier.padding(2.dp).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp)),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent)) { Text("Xₐ",color=MaterialTheme.colorScheme.onSurface) }
+                        val formatButtons = listOf("B", "I", "U̲", "S̶", "X²", "Xₐ")
+                        formatButtons.forEach { btnText ->
+                            val isSelected = selectedFormatButton == btnText
+                            Button(
+                                onClick = { selectedFormatButton = btnText },
+                                modifier = Modifier
+                                    .border(1.dp, MaterialTheme.colorScheme.onSecondary, RoundedCornerShape(10.dp)),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isSelected) shadedYellow else Color.Transparent
+                                )
+                            ) {
+                                Text(
+                                    text = btnText,
+                                    fontWeight = if (btnText == "B") FontWeight.Bold else null,
+                                    fontStyle = if (btnText == "I") FontStyle.Italic else null,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
                     // Second Row: Left alignment, Center aligning, Right aligning, Justify
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = {},colors=IconButtonDefaults.iconButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),modifier=Modifier.border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp))) { Icon(Icons.AutoMirrored.Filled.FormatAlignLeft, contentDescription = "Align Left") }
-                        IconButton(onClick = {},colors=IconButtonDefaults.iconButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),modifier=Modifier.border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp))) { Icon(Icons.Filled.FormatAlignCenter, contentDescription = "Align Center") }
-                        IconButton(onClick = {},colors=IconButtonDefaults.iconButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),modifier=Modifier.border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp))) { Icon(Icons.AutoMirrored.Filled.FormatAlignRight, contentDescription = "Align Right") }
-                        IconButton(onClick = {},colors=IconButtonDefaults.iconButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),modifier=Modifier.border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(10.dp))) { Icon(Icons.Filled.FormatAlignJustify, contentDescription = "Align Justify") }
+                    val alignList = listOf(TextAlign.Left, TextAlign.Center, TextAlign.Right, TextAlign.Justify)
+                    val alignButtons = listOf(Icons.AutoMirrored.Filled.FormatAlignLeft, Icons.Filled.FormatAlignCenter, Icons.AutoMirrored.Filled.FormatAlignRight, Icons.Filled.FormatAlignJustify)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        alignButtons.forEachIndexed { index, itm ->
+                            val align = alignList[index]
+                            val isSelected = selectedTextAlign == align
+                            IconButton(
+                                onClick = { textAlign = align },
+                                modifier = Modifier
+                                    .background(if (isSelected) shadedYellow else Color.Transparent)
+                                    .border(1.dp, MaterialTheme.colorScheme.onSecondary, RoundedCornerShape(10.dp))
+                            ) {
+                                Icon(itm, contentDescription = "")
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -411,7 +463,10 @@ fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?
                     ) {
                         OutlinedTextField(
                             value = lineSpacingText,
-                            onValueChange = { lineSpacingText = it },
+                            onValueChange = { 
+                                lineSpacingText = it
+                                lineSpacing = it.toFloatOrNull() ?: 22f
+                            },
                             placeholder = { Text("Line spacing") },
                             modifier = Modifier.weight(1f).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(20.dp)),
                             singleLine = true,
@@ -419,7 +474,10 @@ fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?
                         )
                         OutlinedTextField(
                             value = paragraphSpacingText,
-                            onValueChange = { paragraphSpacingText = it },
+                            onValueChange = { 
+                                paragraphSpacingText = it
+                                paragraphSpacing = it.toFloatOrNull() ?: 10f
+                            },
                             placeholder = { Text("Paragraph spacing") },
                             modifier = Modifier.weight(1f).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(20.dp)),
                             singleLine = true,
@@ -456,20 +514,67 @@ fun Note(id:Int?,initialTitle:String="",initialContent:String="",createdAt:Long?
                             contentAlignment = Alignment.Center
                         ) {}
 
-                        // Font selection bar (placeholder field)
-                        OutlinedTextField(
-                            value = fontSelectionText,
-                            onValueChange = { fontSelectionText = it },
-                            placeholder = { Text("Font") },
-                            modifier = Modifier.weight(1.5f).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(20.dp)),
-                            singleLine = true,
-                            colors= OutlinedTextFieldDefaults.colors(unfocusedBorderColor = Color.Transparent,focusedBorderColor=Color.Transparent,cursorColor=Color.Yellow)
-                        )
+                        // Font selection dropdown
+                        var isFontDropdownExpanded by rememberSaveable { mutableStateOf(false) }
+                        val fontOptions = listOf("Default", "SansSerif", "Serif", "Monospace", "Cursive")
+
+                        Box(modifier = Modifier.weight(1.5f)) {
+                            OutlinedTextField(
+                                value = fontFamily,
+                                onValueChange = {},
+                                readOnly = true,
+                                placeholder = { Text("Font") },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, MaterialTheme.colorScheme.onSecondary, RoundedCornerShape(20.dp)),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedBorderColor = Color.Transparent,
+                                    focusedBorderColor = Color.Transparent,
+                                    cursorColor = Color.Yellow
+                                )
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { isFontDropdownExpanded = true }
+                            ) {}
+
+                            DropdownMenu(
+                                expanded = isFontDropdownExpanded,
+                                onDismissRequest = { isFontDropdownExpanded = false }
+                            ) {
+                                fontOptions.forEach { fontName ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                fontName,
+                                                fontFamily = when (fontName) {
+                                                    "Serif" -> FontFamily.Serif
+                                                    "Monospace" -> FontFamily.Monospace
+                                                    "SansSerif" -> FontFamily.SansSerif
+                                                    "Cursive" -> FontFamily.Cursive
+                                                    else -> FontFamily.Default
+                                                }
+                                            )
+                                        },
+                                        onClick = {
+                                            fontFamily = fontName
+                                            fontSelectionText = fontName
+                                            isFontDropdownExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
 
                         // Font size field
                         OutlinedTextField(
                             value = fontSizeText,
-                            onValueChange = { fontSizeText = it },
+                            onValueChange = { 
+                                fontSizeText = it
+                                fontSize = it.toFloatOrNull() ?: 18f
+                            },
                             placeholder = { Text("Size") },
                             modifier = Modifier.weight(1f).border(1.dp,MaterialTheme.colorScheme.onSecondary,RoundedCornerShape(20.dp)),
                             singleLine = true,
